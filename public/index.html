@@ -148,6 +148,15 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
 #tip{position:fixed;pointer-events:none;background:var(--head);color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;z-index:20;max-width:280px}
 #loading{padding:40px 16px;text-align:center;color:var(--muted)}
 [hidden]{display:none!important}
+#guide{max-width:900px;margin:0 auto;padding:8px 4px 40px;line-height:1.55}
+#guide .g-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#guide h2{font-size:24px;margin:8px 0}#guide h3{font-size:18px;margin:28px 0 8px;scroll-margin-top:150px}
+#guide figure{margin:16px 0}#guide figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+#guide figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+#guide .g-toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0;list-style:none}
+#guide a{color:var(--accent)}
+#help{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--head-muted);border-radius:6px;background:transparent;color:var(--head-fg);cursor:pointer}
+#help[aria-pressed="true"]{background:var(--head-fg);color:var(--head)}
 #login{max-width:360px;margin:48px auto;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:12px}
 #login h2{margin:0;font-size:18px}#login label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 #login input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
@@ -164,6 +173,7 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
     <div class="brand-t"><h1 data-hr="Validacija RTTI podataka" data-en="RTTI data validation">Validacija RTTI podataka</h1><div class="sub" data-hr="Pilot Hrvatske ceste · DC1 i DC8, regija Splita" data-en="Hrvatske ceste pilot · DC1 and DC8, Split region">Pilot Hrvatske ceste · DC1 i DC8, regija Splita</div></div>
     <span class="proto" data-hr="Prototip" data-en="Prototype">Prototip</span>
     <div class="lang" role="group" aria-label="Jezik / Language"><button type="button" data-lang="hr" aria-pressed="true">HR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <button type="button" id="help" aria-pressed="false" data-hr="Upute" data-en="User guide">Upute</button>
     <button type="button" id="logout" hidden data-hr="Odjava" data-en="Sign out">Odjava</button>
     <img src="tisgrade-logo.svg" alt="TISGRADE" class="logo-tis">
   </div>
@@ -185,6 +195,7 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
     <button type="submit" id="lg-b" data-hr="Prijavi se" data-en="Sign in">Prijavi se</button>
   </form>
   <div id="loading">Učitavam podatke… / Loading data…</div>
+  <article id="guide" hidden aria-labelledby="g-h"></article>
   <div id="app" hidden>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="kpis" id="kpis"></div>
@@ -263,7 +274,7 @@ const SUG_EN={SC1:'Check whether the closure was postponed or cancelled; amend o
 const RZ=o=>LANG==='en'?({'pogrešno pravilo ili prag':'wrong rule or threshold','netočan vanjski izvor':'inaccurate external source','pogrešno smještanje na mrežu':'wrong placement on the network','drugi događaj, izvan opsega':'other event, out of scope','ostalo (opisati u napomeni)':'other (describe in the note)'}[o]||o):o;
 function fillDays(){const sel=$('#day');[...sel.options].forEach((o,i)=>o.textContent=fmtD(i)+(i===4?T(' · simulirani izvori',' · simulated sources'):''))}
 function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.hr==null)el.dataset.hr=el.textContent;el.textContent=LANG==='en'?el.dataset.en:el.dataset.hr});document.querySelectorAll('[data-en-aria]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?el.dataset.enAria:el.dataset.hrAria));document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));const pl=$('#play');if(pl)pl.textContent=pl.getAttribute('aria-pressed')==='true'?T('❚❚ Zaustavi','❚❚ Pause'):T('▶ Pokreni','▶ Play')}
-function setLang(l){LANG=l==='en'?'en':'hr';try{localStorage.setItem('tg-lang',LANG)}catch(e){}applyLang();if(!D)return;fillDays();buildChrome();lastDetailKey='';render();fitQ()}
+function setLang(l){LANG=l==='en'?'en':'hr';try{localStorage.setItem('tg-lang',LANG)}catch(e){}applyLang();if(!$('#guide').hidden)showGuide(true);if(!D)return;fillDays();buildChrome();lastDetailKey='';render();fitQ()}
 const sc_d=k=>LANG==='en'?SCD_EN[k]:SCD[k],sc_s=k=>LANG==='en'?SUG_EN[k]:SUG[k];
 let D,T0,state={day:4,min:645,sel:null,scope:'do',sc:new Set(),tab:'an',recf:'aktivni'},dec={},db=null,dbState='čekam';
 const pad=n=>String(n).padStart(2,'0');
@@ -305,13 +316,28 @@ async function gate(){
   if(!r||!r.ok)return;
   $('#logout').hidden=false;$('#logout').onclick=()=>{try{sessionStorage.removeItem('tisgrade-k')}catch(e){}location.reload()};
   try{const k=sessionStorage.getItem('tisgrade-k');if(k){await setDK(b64d(k));return}}catch(e){}
-  $('#loading').hidden=true;$('#login').hidden=false;$('#lg-u').focus();
+  $('#loading').hidden=true;$('#login').hidden=false;$('.timebar').hidden=true;$('#logout').hidden=true;$('#help').hidden=true;$('#lg-u').focus();
   await new Promise(done=>{$('#login').onsubmit=async ev=>{ev.preventDefault();$('#lg-err').textContent='';$('#lg-b').disabled=true;
     const raw=await unlock($('#lg-u').value,$('#lg-p').value).catch(()=>null);$('#lg-b').disabled=false;
     if(!raw){$('#lg-err').textContent=T('Neispravno korisničko ime ili lozinka.','Incorrect username or password.');$('#lg-p').select();return}
     await setDK(raw);try{sessionStorage.setItem('tisgrade-k',b64e(raw))}catch(e){}
-    $('#login').hidden=true;$('#loading').hidden=false;done()}})}
+    $('#login').hidden=true;$('.timebar').hidden=false;$('#logout').hidden=false;$('#help').hidden=false;$('#loading').hidden=false;done()}})}
+let GD=null;
+async function showGuide(on){
+  const g=$('#guide');$('#help').setAttribute('aria-pressed',on?'true':'false');
+  $('.timebar').hidden=!!on;
+  if(!on){g.hidden=true;if(D)$('#app').hidden=false;else $('#loading').hidden=false;if(location.hash==='#upute')history.replaceState(null,'',location.pathname+location.search);return}
+  if(!$('#login').hidden)return;
+  $('#app').hidden=true;$('#loading').hidden=true;g.hidden=false;
+  if(!GD){g.innerHTML='<p class="note">'+T('Učitavam upute…','Loading the guide…')+'</p>';
+    try{GD=JSON.parse(new TextDecoder().decode(await getBytes('guide.json')))}catch(e){g.innerHTML='<p class="note">'+T('Upute se nisu učitale.','The guide failed to load.')+'</p>';return}}
+  g.innerHTML=`<div class="g-top"><h2 id="g-h">${T('Korisničke upute','User guide')}</h2><button class="btn" type="button" id="g-back">← ${T('Natrag na aplikaciju','Back to the application')}</button></div>${LANG==='en'?'<p class="note">The user guide is available in Croatian.</p>':''}<ul class="g-toc">${GD.toc}</ul>${GD.html}`;
+  g.querySelectorAll('img[data-img]').forEach(i=>i.src=GD.imgs[i.dataset.img]);
+  g.querySelectorAll('.g-toc a').forEach(a=>a.onclick=ev=>{ev.preventDefault();const t=g.querySelector(a.getAttribute('href'));t&&t.scrollIntoView({behavior:'smooth'})});
+  $('#g-back').onclick=()=>showGuide(false);
+  if(location.hash!=='#upute')history.replaceState(null,'','#upute');scrollTo(0,0)}
 async function load(){
+  $('#help').onclick=()=>showGuide($('#guide').hidden);
   await gate();
   const buf=await getBytes('data.json',(got,total)=>{$('#loading').textContent=T('Učitavam podatke… ','Loading data… ')+(got/1e6).toFixed(1)+' MB'+(total?T(' od ',' of ')+(total/1e6).toFixed(1):'')});
   D=JSON.parse(new TextDecoder().decode(buf));T0=new Date(D.t0);
@@ -320,6 +346,7 @@ async function load(){
   D.segById={};D.segs.forEach(s=>D.segById[s.id]=s);
   if(D.avl)D.avl.trk=D.avl.tr.map(a=>{const n=a.length/4,m=new Int32Array(n),x=new Float32Array(n),y=new Float32Array(n),v=new Int16Array(n);for(let i=0;i<n;i++){m[i]=a[4*i];x[i]=a[4*i+1]/1e4;y[i]=a[4*i+2]/1e4;v[i]=a[4*i+3]}return {m,x,y,v}});
   init();
+  if(location.hash==='#upute')showGuide(true);
   getBytes('feeds.json').then(b=>JSON.parse(new TextDecoder().decode(b))).then(j=>{FD=j;FD.napById={};renderFeed(true)}).catch(()=>{FD=false;renderFeed(true)});
 }
 
@@ -736,6 +763,6 @@ async function connectDb(){
 
 function fitQ(){const mc=$('#map')?.closest('.card');if(!mc)return;for(const q of [$('#queue'),$('#reclist')]){if(!q)continue;if(innerWidth<=960||!q.offsetParent){q.style.maxHeight='';continue}const qc=q.closest('.card');const extra=qc.offsetHeight-q.offsetHeight;q.style.maxHeight=Math.max(240,mc.offsetHeight-extra)+'px'}}
 const fitRO=new ResizeObserver(()=>fitQ());
-load().then(()=>{fitRO.observe($('#map').closest('.card'));fitQ()}).catch(e=>{$('#loading').textContent=T('Podaci se nisu učitali. Osvježite stranicu.','Data failed to load. Please refresh the page.');console.error(e)});
+load().then(()=>{fitRO.observe($('#map').closest('.card'));fitQ()}).catch(e=>{if(DK){try{if(sessionStorage.getItem('tisgrade-k')){sessionStorage.removeItem('tisgrade-k');location.reload();return}}catch(x){}}$('#loading').textContent=T('Podaci se nisu učitali. Osvježite stranicu.','Data failed to load. Please refresh the page.');console.error(e)});
 })();
 </script>
