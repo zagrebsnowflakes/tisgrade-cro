@@ -2,7 +2,7 @@
 
 Statična web aplikacija pilota TISGRADE (Hrvatske ceste, PDV 11): validacija zatvaranja cesta i prometnih traka u regiji Splita.
 
-- `public/` – aplikacija (index.html, data.json, feeds.json, logotipi)
+- `public/` – aplikacija (index.html, logotipi) i šifrirani podaci (`data.enc`, `feeds.enc`, `keys.json`); pristup uz korisničko ime i lozinku
 - `firebase.json` – postavke Firebase Hostinga
 - `.github/workflows/firebase-deploy.yml` – svaka promjena na grani `main` objavljuje se na Firebase Hosting
 

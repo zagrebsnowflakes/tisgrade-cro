@@ -147,6 +147,13 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
 .tab[aria-selected="true"]{background:var(--soft);color:var(--fg)}
 #tip{position:fixed;pointer-events:none;background:var(--head);color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;z-index:20;max-width:280px}
 #loading{padding:40px 16px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+#login{max-width:360px;margin:48px auto;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:12px}
+#login h2{margin:0;font-size:18px}#login label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+#login input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+#login button{font:inherit;padding:9px 12px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+#login .err{color:var(--red);font-size:13px;min-height:1em}
+#logout{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--head-muted);border-radius:6px;background:transparent;color:var(--head-fg);cursor:pointer}
 .rec-txt{font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:140px;overflow:auto;white-space:pre-wrap}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -157,6 +164,7 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
     <div class="brand-t"><h1 data-hr="Validacija RTTI podataka" data-en="RTTI data validation">Validacija RTTI podataka</h1><div class="sub" data-hr="Pilot Hrvatske ceste · DC1 i DC8, regija Splita" data-en="Hrvatske ceste pilot · DC1 and DC8, Split region">Pilot Hrvatske ceste · DC1 i DC8, regija Splita</div></div>
     <span class="proto" data-hr="Prototip" data-en="Prototype">Prototip</span>
     <div class="lang" role="group" aria-label="Jezik / Language"><button type="button" data-lang="hr" aria-pressed="true">HR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <button type="button" id="logout" hidden data-hr="Odjava" data-en="Sign out">Odjava</button>
     <img src="tisgrade-logo.svg" alt="TISGRADE" class="logo-tis">
   </div>
   <div class="timebar" aria-label="Vrijeme prikaza">
@@ -169,6 +177,13 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
 </header>
 
 <div class="wrap">
+  <form id="login" hidden autocomplete="on">
+    <h2 data-hr="Prijava" data-en="Sign in">Prijava</h2>
+    <label><span data-hr="Korisničko ime" data-en="Username">Korisničko ime</span><input id="lg-u" name="username" autocomplete="username" required></label>
+    <label><span data-hr="Lozinka" data-en="Password">Lozinka</span><input id="lg-p" name="password" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lg-err" role="alert"></div>
+    <button type="submit" id="lg-b" data-hr="Prijavi se" data-en="Sign in">Prijavi se</button>
+  </form>
   <div id="loading">Učitavam podatke… / Loading data…</div>
   <div id="app" hidden>
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -267,19 +282,45 @@ const ZOOM={all:[0,0,W,H],dc1:(()=>{const a=px(16.47,43.585),b=px(16.58,43.515);
 
 function rColor(r){if(r==null||r<0)return 'var(--r-none)';if(r<50)return 'var(--r-bad)';if(r<80)return 'var(--r-mid)';return 'var(--r-ok)'}
 
-async function load(){
-  const res=await fetch('data.json');
+let DK=null;const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),b64e=u=>btoa(String.fromCharCode(...u));
+async function getBytes(name,prog){
+  const res=await fetch(DK?name.replace('.json','.enc'):name);if(!res.ok)throw new Error(name+' '+res.status);
   const total=+res.headers.get('Content-Length')||0;
   const rd=res.body.getReader();let got=0,chunks=[];
-  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('#loading').textContent=T('Učitavam podatke… ','Loading data… ')+(got/1e6).toFixed(1)+' MB'+(total?T(' od ',' of ')+(total/1e6).toFixed(1):'')}
-  const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;prog&&prog(got,total)}
+  let buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+  if(DK){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},DK,buf.slice(12));
+    buf=new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+  return buf}
+async function unlock(user,pass){
+  const K=await (await fetch('keys.json',{cache:'no-store'})).json();
+  const uh=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tisgrade:'+user.trim().toLowerCase())))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const e=K.users[uh];if(!e)return null;
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const wk=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(e.salt),iterations:K.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(e.iv)},wk,b64d(e.ct)))}catch(x){return null}}
+const setDK=async raw=>{DK=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])};
+async function gate(){
+  let r;try{r=await fetch('keys.json',{cache:'no-store'})}catch(e){r=null}
+  if(!r||!r.ok)return;
+  $('#logout').hidden=false;$('#logout').onclick=()=>{try{sessionStorage.removeItem('tisgrade-k')}catch(e){}location.reload()};
+  try{const k=sessionStorage.getItem('tisgrade-k');if(k){await setDK(b64d(k));return}}catch(e){}
+  $('#loading').hidden=true;$('#login').hidden=false;$('#lg-u').focus();
+  await new Promise(done=>{$('#login').onsubmit=async ev=>{ev.preventDefault();$('#lg-err').textContent='';$('#lg-b').disabled=true;
+    const raw=await unlock($('#lg-u').value,$('#lg-p').value).catch(()=>null);$('#lg-b').disabled=false;
+    if(!raw){$('#lg-err').textContent=T('Neispravno korisničko ime ili lozinka.','Incorrect username or password.');$('#lg-p').select();return}
+    await setDK(raw);try{sessionStorage.setItem('tisgrade-k',b64e(raw))}catch(e){}
+    $('#login').hidden=true;$('#loading').hidden=false;done()}})}
+async function load(){
+  await gate();
+  const buf=await getBytes('data.json',(got,total)=>{$('#loading').textContent=T('Učitavam podatke… ','Loading data… ')+(got/1e6).toFixed(1)+' MB'+(total?T(' od ',' of ')+(total/1e6).toFixed(1):'')});
   D=JSON.parse(new TextDecoder().decode(buf));T0=new Date(D.t0);
   D.recById={};D.recs.forEach(r=>D.recById[r.id]=r);
   D.cntById={};D.cnt.forEach(c=>D.cntById[c.id]=c);
   D.segById={};D.segs.forEach(s=>D.segById[s.id]=s);
   if(D.avl)D.avl.trk=D.avl.tr.map(a=>{const n=a.length/4,m=new Int32Array(n),x=new Float32Array(n),y=new Float32Array(n),v=new Int16Array(n);for(let i=0;i<n;i++){m[i]=a[4*i];x[i]=a[4*i+1]/1e4;y[i]=a[4*i+2]/1e4;v[i]=a[4*i+3]}return {m,x,y,v}});
   init();
-  fetch('feeds.json').then(r=>r.json()).then(j=>{FD=j;FD.napById={};renderFeed(true)}).catch(()=>{FD=false;renderFeed(true)});
+  getBytes('feeds.json').then(b=>JSON.parse(new TextDecoder().decode(b))).then(j=>{FD=j;FD.napById={};renderFeed(true)}).catch(()=>{FD=false;renderFeed(true)});
 }
 
 function init(){
