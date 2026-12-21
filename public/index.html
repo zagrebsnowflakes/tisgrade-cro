@@ -1,0 +1,700 @@
+<title>TISGRADE validacija</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Operaterska konzola: vrh = vrijeme i izvori, lijevo karta, desno red anomalija, dolje detalj s dokazima i odlukom */
+:root{
+  --bg:#FFFFFF; --panel:#FFFFFF; --line:#DDDDDD; --soft:#F7F7F7; --fg:#212529; --muted:#5F656B; --head:#343A40; --head-fg:#FFFFFF; --head-muted:#C3C7CB;
+  --land:#F4F2EC; --sea:#DCE8F2; --road:#B8BEC8; --road-main:#7C8594;
+  --nap:#1F5FD1; --avl:#0B7F86; --fcd:#1E8A4C; --vb:#6A4BC2; --cs:#D9640F; --hak:#C0392B; --br:#16202E;
+  --p1:#B3261E; --p1-bg:#FBE9E7; --p2:#8A5200; --p2-bg:#FCF1DD; --p3:#3B4454; --p3-bg:#EDEFF3;
+  --ok:#145C33; --ok-bg:#E6F4EA; --sel:#FFC83D; --accent:#337AB7; --red:#D40000; --bar:#3E444B;
+  --r-bad:#C0392B; --r-mid:#E0A23A; --r-ok:#5FA86E; --r-none:#C9CED6;
+  --f-body:Lato,"Helvetica Neue",Arial,system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F151E; --panel:#17202C; --line:#2A3646; --soft:#1C2633; --fg:#E6EAF0; --muted:#98A3B3; --head:#0A0F16; --head-fg:#FFFFFF; --head-muted:#98A3B3;
+  --land:#1E2733; --sea:#121A24; --road:#3A4656; --road-main:#6B7789;
+  --nap:#6E9BFF; --avl:#3FC6CC; --fcd:#4CC07A; --vb:#A58BFF; --cs:#FF9A4D; --hak:#FF6B5E; --br:#E6EAF0;
+  --p1:#FF8A80; --p1-bg:#3A1C1A; --p2:#F4B85C; --p2-bg:#33270F; --p3:#C3CAD5; --p3-bg:#26303D;
+  --ok:#7FD69F; --ok-bg:#17301F; --sel:#FFD36B; --r-none:#3A4656; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F151E; --panel:#17202C; --line:#2A3646; --soft:#1C2633; --fg:#E6EAF0; --muted:#98A3B3; --head:#0A0F16; --head-fg:#FFFFFF; --head-muted:#98A3B3;
+  --land:#1E2733; --sea:#121A24; --road:#3A4656; --road-main:#6B7789;
+  --nap:#6E9BFF; --avl:#3FC6CC; --fcd:#4CC07A; --vb:#A58BFF; --cs:#FF9A4D; --hak:#FF6B5E; --br:#E6EAF0;
+  --p1:#FF8A80; --p1-bg:#3A1C1A; --p2:#F4B85C; --p2-bg:#33270F; --p3:#C3CAD5; --p3-bg:#26303D;
+  --ok:#7FD69F; --ok-bg:#17301F; --sel:#FFD36B; --r-none:#3A4656; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header{background:var(--head);color:var(--head-fg);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{margin:0;font-size:16px;font-weight:700;white-space:nowrap}
+header .sub{color:var(--head-muted);font-size:12px}
+.timebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1 1 520px;min-width:0}
+.timebar select,.timebar button{font:inherit;font-size:13px;border-radius:6px;border:1px solid #3A4A60;background:#22324A;color:#fff;padding:6px 10px;min-height:34px}
+.timebar button{cursor:pointer}
+.timebar button:focus-visible,.timebar select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+#slider{flex:1 1 220px;min-width:140px;accent-color:var(--accent)}
+header{flex-direction:column;align-items:stretch;padding-block:0;gap:0;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;padding-block:12px}
+.logo-npt{height:46px;width:auto;display:block}
+.logo-tis{height:54px;width:auto;display:block;margin-left:auto}
+.brand-t{border-left:1px solid #4A505A;padding-left:18px;min-width:0}
+.brand-t h1{font-size:18px;letter-spacing:.01em}
+.proto{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--red);border-radius:3px;padding:3px 7px}
+header .timebar{flex:0 0 auto;background:var(--bar);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-left,0px))}
+.timebar select,.timebar button{border-color:#4A505A!important;background:#353A42!important}
+.foot{background:var(--head);color:var(--head-muted);font-size:12px;margin-top:10px}
+.foot-in{max-width:1600px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:4px}
+.foot strong{color:#ECECEC}
+.lang{display:inline-flex;border:1px solid #5A6068;border-radius:4px;overflow:hidden}
+.lang button{font:inherit;font-size:12px;font-weight:700;background:transparent;color:#C3C7CB;border:0;padding:5px 9px;cursor:pointer;min-height:30px}
+.lang button[aria-pressed="true"]{background:#ECECEC;color:#343A40}
+.lang button+button{border-left:1px solid #5A6068}
+@media (max-width:600px){.logo-npt{height:34px}.logo-tis{height:32px}.brand-t{border-left:0;padding-left:0;flex-basis:100%;order:3}}
+#clock{font-size:18px;font-weight:600;min-width:150px}
+.wrap{padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;max-width:1600px;margin:0 auto}
+.srcs{display:flex;flex-wrap:wrap;gap:8px}
+.feedtabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 14px 8px;border-bottom:1px solid var(--line)}
+.fhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 14px;font-size:12.5px;color:var(--muted)}
+.fhead b{color:var(--fg);font-weight:600}
+.fbody{max-height:440px;overflow:auto;border-top:1px solid var(--line)}
+.ftab{width:100%;border-collapse:collapse;font-size:12.5px}
+.ftab th{position:sticky;top:0;background:var(--soft);text-align:left;font-weight:600;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ftab td{padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ftab td.mono{white-space:nowrap}
+.ftab tr.clk{cursor:pointer} .ftab tr.clk:hover td{background:var(--soft)}
+.ftab tr.new td{animation:fnew 2.4s ease-out}
+@keyframes fnew{0%{background:rgba(31,95,209,.22)}100%{background:transparent}}
+@media (prefers-reduced-motion: reduce){.ftab tr.new td{animation:none}}
+.fraw{margin:0;padding:10px 14px;font:12px/1.45 var(--f-mono);white-space:pre-wrap;word-break:break-all;background:var(--soft)}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--fg)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok,#1E8A4C)}
+.live.off i{background:var(--muted)}
+.chip.lnk{cursor:pointer} .chip.lnk:hover{border-color:var(--fg)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--fg)}
+.dot{width:9px;height:9px;border-radius:5px;flex:none}
+.tag{font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.t-real{color:var(--ok);background:var(--ok-bg)} .t-sim{color:var(--vb);background:var(--p3-bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:14px;align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;min-width:0}
+.card h2{margin:0;font-size:15px;font-weight:600}
+.cardhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px 14px 8px}
+#map{display:block;width:100%;height:auto;aspect-ratio:1.45/1;max-width:100%;background:var(--sea);border-radius:0 0 12px 12px;cursor:grab;touch-action:none}
+#map.drag{cursor:grabbing}
+#map [data-pick]{cursor:pointer}
+@keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+#map .pulse{animation:pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){#map .pulse{animation:none}}
+#map .hit{fill:none;stroke:transparent;pointer-events:stroke}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding:0 14px 10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:16px;height:4px;border-radius:2px;display:inline-block}
+.btn{font:inherit;font-size:13px;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:8px 12px;min-height:38px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:#2E6DA4;color:#fff}
+.btn.sm{border-radius:4px}
+.brand-t h1{font-weight:700}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn.no{background:var(--p1-bg);border-color:var(--p1);color:var(--p1)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.sm{min-height:30px;padding:4px 9px;font-size:12px;font-weight:500}
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.fb{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;padding:4px 10px;cursor:pointer;min-height:28px}
+.fb[aria-pressed="true"]{background:var(--head);border-color:var(--head);color:#fff}
+.queue{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;border-top:1px solid var(--line)}
+.queue li{border-bottom:1px solid var(--line)}
+.queue button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;width:100%;padding:10px 14px;cursor:pointer}
+.queue button:hover{background:var(--soft)}
+.queue button:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}
+.queue li.on button{background:var(--soft);box-shadow:inset 4px 0 0 var(--sel)}
+.queue li.future{opacity:.45}
+.pr{font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;align-self:start}
+.p1{color:var(--p1);background:var(--p1-bg)} .p2{color:var(--p2);background:var(--p2-bg)} .p3{color:var(--p3);background:var(--p3-bg)}
+.qt{font-weight:600;font-size:13px}
+.qs{grid-column:2/4;font-size:12px;color:var(--muted)}
+.st{font-size:11px;font-weight:600;border-radius:4px;padding:2px 6px}
+.st-potvrdeno{color:var(--ok);background:var(--ok-bg)} .st-odbaceno{color:var(--p1);background:var(--p1-bg)} .st-otvoreno{color:var(--muted);background:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.kpi.go{cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
+.kpi.go:hover{border-color:var(--fg)}
+.kpi.go:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.kpi .go-h{font-size:11.5px;color:var(--muted);margin-top:2px}
+.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--sel)}100%{box-shadow:0 0 0 0 transparent}}
+.kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.detail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;padding:0 14px 14px}
+@media (max-width:960px){.detail{grid-template-columns:minmax(0,1fr)}}
+.ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ev li{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:13px}
+.ev .src{font-weight:600}
+.ev .msg{grid-column:2;color:var(--muted)}
+#chart{display:block;width:100%;height:auto}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#raz-in{font:inherit;font-size:13px;width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel);color:var(--fg)}
+textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);color:var(--fg);resize:vertical}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flag{font-size:12px;background:var(--p2-bg);color:var(--p2);border-radius:4px;padding:2px 7px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.empty{padding:20px 14px;color:var(--muted);font-size:13px}
+.note{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:4px}
+.tab{font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:600}
+.tab[aria-selected="true"]{background:var(--soft);color:var(--fg)}
+#tip{position:fixed;pointer-events:none;background:var(--head);color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;z-index:20;max-width:280px}
+#loading{padding:40px 16px;text-align:center;color:var(--muted)}
+.rec-txt{font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:140px;overflow:auto;white-space:pre-wrap}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header>
+  <div class="brand">
+    <img src="npt-logo.svg" alt="Nacionalna pristupna točka" class="logo-npt">
+    <div class="brand-t"><h1 data-hr="Validacija RTTI podataka" data-en="RTTI data validation">Validacija RTTI podataka</h1><div class="sub" data-hr="Pilot Hrvatske ceste · DC1 i DC8, regija Splita" data-en="Hrvatske ceste pilot · DC1 and DC8, Split region">Pilot Hrvatske ceste · DC1 i DC8, regija Splita</div></div>
+    <span class="proto" data-hr="Prototip" data-en="Prototype">Prototip</span>
+    <div class="lang" role="group" aria-label="Jezik / Language"><button type="button" data-lang="hr" aria-pressed="true">HR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <img src="tisgrade-logo.svg" alt="TISGRADE" class="logo-tis">
+  </div>
+  <div class="timebar" aria-label="Vrijeme prikaza">
+    <label for="day" class="sub" data-hr="Dan" data-en="Day">Dan</label>
+    <select id="day"></select>
+    <button id="play" type="button" aria-pressed="false">▶ Pokreni</button>
+    <input id="slider" type="range" min="0" max="1435" step="5" value="645" aria-label="Vrijeme u danu" data-hr-aria="Vrijeme u danu" data-en-aria="Time of day">
+    <span id="clock" class="mono">–</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="loading">Učitavam podatke… / Loading data…</div>
+  <div id="app" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="kpis" id="kpis"></div>
+      <div class="srcs" id="srcs"></div>
+      <div class="grid">
+        <section class="card" aria-label="Karta">
+          <div class="cardhead">
+            <h2 data-hr="Karta pilot osi" data-en="Pilot corridor map">Karta pilot osi</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm" type="button" data-zoom="all" data-hr="Cijela regija" data-en="Whole region">Cijela regija</button>
+              <button class="btn sm" type="button" data-zoom="dc1">DC1 Solin – Klis</button>
+              <button class="btn sm" type="button" data-zoom="kastela">Kaštela</button>
+            </div>
+          </div>
+          <svg id="map" viewBox="0 0 1000 690" role="img" aria-label="Karta s cestama, zapisima NAP-a, brojilima i anomalijama u odabranom trenutku" data-hr-aria="Karta s cestama, zapisima NAP-a, brojilima i anomalijama u odabranom trenutku" data-en-aria="Map of roads, NAP records, counters and anomalies at the selected time"></svg>
+          <div class="legend" id="legend"></div>
+        </section>
+        <section class="card" aria-label="Red anomalija">
+          <div class="cardhead">
+            <div class="tabs" role="tablist">
+              <button class="tab" role="tab" id="tab-an" aria-selected="true" type="button" data-hr="Anomalije" data-en="Anomalies">Anomalije</button>
+              <button class="tab" role="tab" id="tab-rec" aria-selected="false" type="button" data-hr="Zapisi na NAP-u" data-en="Records on NAP">Zapisi na NAP-u</button>
+            </div>
+            <span class="note" id="qcount"></span>
+          </div>
+          <div class="filters" id="f-real" role="group" aria-label="Stvarni ili simulirani podaci"></div>
+          <div id="pane-an">
+            <div class="filters" id="f-scope"></div>
+            <div class="filters" id="f-sc"></div>
+            <ul class="queue" id="queue"></ul>
+          </div>
+          <div id="pane-rec" hidden>
+            <div class="filters" id="f-rec"></div>
+            <ul class="queue" id="reclist"></ul>
+          </div>
+        </section>
+      </div>
+      <section class="card" aria-label="Detalj" id="detailcard">
+        <div class="cardhead"><h2 id="dtitle">Detalj</h2><span id="dtags" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+        <div id="detail"><div class="empty">Odaberite anomaliju u redu ili kliknite na kartu: anomaliju, zapis, os ceste, brojilo ili vozilo održavanja.</div></div>
+      </section>
+      <section class="card" aria-label="Dolazni podaci" id="feedcard">
+        <div class="cardhead"><h2 data-hr="Dolazni podaci po izvorima" data-en="Incoming data by source">Dolazni podaci po izvorima</h2><span class="sub" data-hr="Poruke onako kako bi pristizale do odabranog trenutka; najnovije na vrhu. Pokrenite reprodukciju za prikaz u stvarnom vremenu." data-en="Messages as they would arrive up to the selected time; newest first. Start playback to watch them arrive in real time.">Poruke onako kako bi pristizale do odabranog trenutka; najnovije na vrhu. Pokrenite reprodukciju za prikaz u stvarnom vremenu.</span></div>
+        <div class="feedtabs" role="tablist" id="ftabs"></div>
+        <div class="fhead" id="fhead"></div>
+        <div class="fbody" id="fbody"><div class="empty">…</div></div>
+      </section>
+      <p class="note" data-en="Real data: records of the Hrvatske ceste WEB OSP system published on the NAP (roadworks and incidents) and traffic counters, 7–23 Nov 2026, VIATEL AVL tracks of Hrvatske ceste maintenance vehicles, and snapshots of two public HAK feeds, events and closures, and roadworks (14 Dec 2026, tab “HAK feed”). Simulated data: VIATEL FCD, virtual counters, crowdsourcing from the Be-Mobile system and user reports to HAK, 11 Nov 2026 only. Anomalies are computed with the rules from the study; operator decisions are shared by everyone who opens this page.">Stvarni podaci: zapisi sustava WEB OSP Hrvatskih cesta objavljeni na NAP-u (radovi i izvanredni događaji) i brojila prometa te AVL tragovi vozila održavanja Hrvatskih cesta (VIATEL), 7.–23. 11. 2026., i snimci dvaju tokova javne objave HAK-a, događaja i zatvaranja te radova (14. 12. 2026., kartica „HAK objava”). Simulirani podaci: VIATEL FCD, virtualna brojila, crowdsourcing iz sustava Be-Mobile i prijave korisnika HAK-u, samo 11. 11. 2026. Anomalije su izračunate pravilima iz studije; odluke operatera spremaju se zajednički za sve koji otvore ovu stranicu.</p>
+    </div>
+  </div>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div><strong>Hrvatske ceste d.o.o.</strong> · Vončinina 3, 10 000 Zagreb · <span data-hr="Nacionalna pristupna točka za prometne podatke" data-en="National Access Point for traffic data">Nacionalna pristupna točka za prometne podatke</span></div>
+    <div data-en="Prototype of the RTTI data validation interface, TISGRADE project (pilot PDV 11). Not a public service; some sources are simulated.">Prototip sučelja za validaciju RTTI podataka, projekt TISGRADE (pilot PDV 11). Nije javna usluga; dio izvora je simuliran.</div>
+  </div>
+</footer>
+<div id="tip" hidden></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LANG=(()=>{try{return localStorage.getItem('tg-lang')==='en'?'en':'hr'}catch(e){return 'hr'}})();
+const T=(hr,en)=>LANG==='en'?en:hr;
+const F=(o,k)=>(LANG==='en'&&o&&o[k+'_en']!=null)?o[k+'_en']:o?.[k];
+const DAYS=['ned','pon','uto','sri','čet','pet','sub'],DAYS_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const TAG=k=>k==='stvarni'?T('stvarni','real'):T('simulirani','simulated');
+const STAT=s=>({otvoreno:T('otvoreno','open'),potvrdeno:T('potvrđeno','confirmed'),odbaceno:T('odbačeno','rejected')}[s]||s);
+const SRC={NAP:['WEB OSP (NAP)','var(--nap)','stvarni'],AVL:['VIATEL AVL','var(--avl)','stvarni'],FCD:['VIATEL FCD','var(--fcd)','simulirani'],VB:['Virtualna brojila','var(--vb)','simulirani'],CS:['Be-Mobile','var(--cs)','simulirani'],HAK:['HAK prijave','var(--hak)','simulirani'],HAKR:['HAK objava','var(--hak)','stvarni'],BR:['Brojilo prometa','var(--br)','stvarni']};
+const SRCN=k=>LANG==='en'?({VB:'Virtual counters',BR:'Traffic counter',AVL:'VIATEL AVL',HAK:'HAK reports',HAKR:'HAK feed'}[k]||SRC[k]?.[0]||k):(SRC[k]?.[0]||k);
+const SCD={SC1:'Zapis kaže da je cesta zatvorena, a vozila prolaze.',SC2:'Promet je poremećen, a na NAP-u nema zapisa.',SC3:'Djelomično zatvaranje je objavljeno, a promet se odvija kao inače.',SC4:'Planirani kraj je prošao, a zapis je i dalje aktivan.',SC5:'Zapis je uklonjen, a promet još nije normaliziran.',SC5b:'Promet se normalizirao, a zapis je i dalje aktivan.',SC6:'Zapis nema smjera, a utjecaj postoji samo u jednom smjeru.',SC7:'Tip ili status zapisa ne odgovara drugim izvorima.',SC8:'Događaj postoji samo u prijavama korisnika.',SC10:'Promet je poremećen prije nego što je zapis objavljen.'};
+const SCD_EN={SC1:'The record says the road is closed, yet vehicles pass.',SC2:'Traffic is disrupted, but there is no record on the NAP.',SC3:'A lane closure is published, yet traffic flows as usual.',SC4:'The planned end has passed, yet the record is still active.',SC5:'The record was removed, but traffic is not yet back to normal.',SC5b:'Traffic is back to normal, yet the record is still active.',SC6:'The record has no direction, but the impact is in one direction only.',SC7:'The record type or status does not match other sources.',SC8:'The event exists only in user reports.',SC10:'Traffic was disrupted before the record was published.'};
+const SUG={SC1:'Provjeriti je li zatvorenost odgođena ili otkazana; promijeniti ili ukloniti zapis.',SC2:'Otvoriti nacrt zapisa na mjestu poremećaja i potvrditi tip kod DK-a.',SC3:'Zatražiti potvrdu kamerom ili kod DK-a; ako zatvaranja nema, zatvoriti zapis.',SC4:'Upisati stvarni novi kraj ili zatvoriti zapis.',SC5:'Vratiti zapis i zatvoriti ga tek kad promet bude normaliziran 15 min zaredom.',SC5b:'Provjeriti kod dežurnog je li prepreka uklonjena i zatvoriti zapis.',SC6:'Dopuniti zapis smjerom s utjecajem.',SC7:'Ispraviti tip, capacityRemaining ili status zapisa.',SC8:'Provjeriti događaj i, ako je stvaran, unijeti zapis u WEB OSP.',SC10:'Zabilježiti kašnjenje; u dogovoru s DK-om skratiti put od dojave do unosa.'};
+const SUG_EN={SC1:'Check whether the closure was postponed or cancelled; amend or remove the record.',SC2:'Open a draft record at the disruption and confirm the type with the road maintenance duty officer.',SC3:'Request confirmation by camera or from the duty officer; if the lane closure is gone, close the record.',SC4:'Enter the actual new end or close the record.',SC5:'Restore the record and close it only after traffic has been normal for 15 min in a row.',SC5b:'Check with the duty officer whether the obstruction is cleared and close the record.',SC6:'Add the affected direction to the record.',SC7:'Correct the type, capacityRemaining or status of the record.',SC8:'Verify the event and, if real, enter a record in WEB OSP.',SC10:'Log the delay; agree with the duty officer how to shorten the path from report to entry.'};
+const RZ=o=>LANG==='en'?({'pogrešno pravilo ili prag':'wrong rule or threshold','netočan vanjski izvor':'inaccurate external source','pogrešno smještanje na mrežu':'wrong placement on the network','drugi događaj, izvan opsega':'other event, out of scope','ostalo (opisati u napomeni)':'other (describe in the note)'}[o]||o):o;
+function fillDays(){const sel=$('#day');[...sel.options].forEach((o,i)=>o.textContent=fmtD(i)+(i===4?T(' · simulirani izvori',' · simulated sources'):''))}
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.hr==null)el.dataset.hr=el.textContent;el.textContent=LANG==='en'?el.dataset.en:el.dataset.hr});document.querySelectorAll('[data-en-aria]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?el.dataset.enAria:el.dataset.hrAria));document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));const pl=$('#play');if(pl)pl.textContent=pl.getAttribute('aria-pressed')==='true'?T('❚❚ Zaustavi','❚❚ Pause'):T('▶ Pokreni','▶ Play')}
+function setLang(l){LANG=l==='en'?'en':'hr';try{localStorage.setItem('tg-lang',LANG)}catch(e){}applyLang();if(!D)return;fillDays();buildChrome();lastDetailKey='';render();fitQ()}
+const sc_d=k=>LANG==='en'?SCD_EN[k]:SCD[k],sc_s=k=>LANG==='en'?SUG_EN[k]:SUG[k];
+let D,T0,state={day:4,min:645,sel:null,scope:'do',sc:new Set(),tab:'an',recf:'aktivni'},dec={},db=null,dbState='čekam';
+const pad=n=>String(n).padStart(2,'0');
+const dateOf=t=>{const d=new Date(T0.getTime()+t*60000);return d};
+const fmtT=t=>{const m=((t%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const fmtD=day=>{const d=dateOf(day*1440+720);return LANG==='en'?DAYS_EN[d.getUTCDay()]+' '+(7+day)+' Nov':DAYS[d.getUTCDay()]+' '+(7+day)+'. 11.'};
+const fmtDT=t=>LANG==='en'?(7+Math.floor(t/1440))+' Nov '+fmtT(t):(7+Math.floor(t/1440))+'. 11. '+fmtT(t);
+const now=()=>state.day*1440+state.min;
+
+// --- projekcija
+const B={x0:16.15,x1:16.80,y0:43.40,y1:43.78}, KX=Math.cos(43.6*Math.PI/180);
+const W=1000,H=Math.round(W*(B.y1-B.y0)/((B.x1-B.x0)*KX));
+const px=(lon,lat)=>[(lon-B.x0)/(B.x1-B.x0)*W,(B.y1-lat)/(B.y1-B.y0)*H];
+let VB=[0,0,W,H];
+const ZOOM={all:[0,0,W,H],dc1:(()=>{const a=px(16.47,43.585),b=px(16.58,43.515);return [a[0],a[1],b[0]-a[0],(b[0]-a[0])*H/W]})(),kastela:(()=>{const a=px(16.30,43.585),b=px(16.48,43.51);return [a[0],a[1],b[0]-a[0],(b[0]-a[0])*H/W]})()};
+
+function rColor(r){if(r==null||r<0)return 'var(--r-none)';if(r<50)return 'var(--r-bad)';if(r<80)return 'var(--r-mid)';return 'var(--r-ok)'}
+
+async function load(){
+  const res=await fetch('data.json');
+  const total=+res.headers.get('Content-Length')||0;
+  const rd=res.body.getReader();let got=0,chunks=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('#loading').textContent=T('Učitavam podatke… ','Loading data… ')+(got/1e6).toFixed(1)+' MB'+(total?T(' od ',' of ')+(total/1e6).toFixed(1):'')}
+  const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+  D=JSON.parse(new TextDecoder().decode(buf));T0=new Date(D.t0);
+  D.recById={};D.recs.forEach(r=>D.recById[r.id]=r);
+  D.cntById={};D.cnt.forEach(c=>D.cntById[c.id]=c);
+  D.segById={};D.segs.forEach(s=>D.segById[s.id]=s);
+  if(D.avl)D.avl.trk=D.avl.tr.map(a=>{const n=a.length/4,m=new Int32Array(n),x=new Float32Array(n),y=new Float32Array(n),v=new Int16Array(n);for(let i=0;i<n;i++){m[i]=a[4*i];x[i]=a[4*i+1]/1e4;y[i]=a[4*i+2]/1e4;v[i]=a[4*i+3]}return {m,x,y,v}});
+  init();
+  fetch('feeds.json').then(r=>r.json()).then(j=>{FD=j;FD.napById={};renderFeed(true)}).catch(()=>{FD=false;renderFeed(true)});
+}
+
+function init(){
+  const sel=$('#day');for(let i=0;i<D.days;i++){const o=document.createElement('option');o.value=i;sel.appendChild(o)}fillDays();
+  sel.value=state.day;
+  sel.onchange=()=>{state.day=+sel.value;render()};
+  $('#slider').oninput=e=>{state.min=+e.target.value;render(true)};
+  let timer=null;$('#play').onclick=()=>{if(timer){clearInterval(timer);timer=null;state.playing=false;renderFeed(true);$('#play').textContent=T('▶ Pokreni','▶ Play');$('#play').setAttribute('aria-pressed','false');return}
+    state.playing=true;$('#play').textContent=T('❚❚ Zaustavi','❚❚ Pause');$('#play').setAttribute('aria-pressed','true');
+    timer=setInterval(()=>{state.min+=5;if(state.min>1435){state.min=0;if(state.day<D.days-1){state.day++;$('#day').value=state.day}}$('#slider').value=state.min;render(true)},350)};
+  document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{VB=ZOOM[b.dataset.zoom].slice();applyVB()});
+  $('#tab-an').onclick=()=>{setTab('an');fitQ()};$('#tab-rec').onclick=()=>{setTab('rec');fitQ()};
+  document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+  buildStatic();setupPanZoom();applyLang();
+  VB=ZOOM.all.slice();applyVB();
+  $('#loading').hidden=true;$('#app').hidden=false;
+  // pocetno stanje kao u maketi: 11. 11. 10:45, odabrana anomalija SC5 Mravince
+  state.sel={k:'an',id:(D.an.find(a=>a.rec==='ad5b1a04'&&a.sc==='SC5')||{}).id};
+  render();connectDb();
+}
+function setTab(t){state.tab=t;$('#tab-an').setAttribute('aria-selected',t==='an');$('#tab-rec').setAttribute('aria-selected',t==='rec');$('#pane-an').hidden=t!=='an';$('#pane-rec').hidden=t!=='rec';renderLists()}
+
+// --- karta
+let gSeg,gRec,gCnt,gAn,gAvl;
+function svgEl(tag,attrs,parent){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function path(c){return 'M'+c.map(p=>px(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')}
+function buildStatic(){
+  const m=$('#map');m.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const gl=svgEl('g',{},m);
+  D.land.forEach(p=>svgEl('path',{d:path(p)+'Z',fill:'var(--land)',stroke:'var(--road)', 'stroke-width':.5,'vector-effect':'non-scaling-stroke'},gl));
+  const gr=svgEl('g',{fill:'none','stroke-linecap':'round'},m);
+  D.roads.forEach(r=>svgEl('path',{d:path(r.c),stroke:r.k<=2?'var(--road-main)':'var(--road)','stroke-width':r.k<=2?1.4:.8,'vector-effect':'non-scaling-stroke'},gr));
+  gSeg=svgEl('g',{fill:'none','stroke-linecap':'butt'},m);
+  D.segs.filter(s=>s.d==='+').forEach(s=>{const e=svgEl('path',{d:path(s.c),'stroke-width':4,'vector-effect':'non-scaling-stroke',stroke:'var(--r-none)'},gSeg);e.dataset.road=s.r;e.dataset.a=s.a;s.el=e;
+    const h=svgEl('path',{d:path(s.c),class:'hit','stroke-width':12,'vector-effect':'non-scaling-stroke','data-pick':'seg:'+s.id},gSeg);s.hit=h});
+  gAvl=svgEl('g',{},m);gRec=svgEl('g',{},m);gCnt=svgEl('g',{},m);gAn=svgEl('g',{},m);
+  buildChrome();
+}
+function buildChrome(){
+  $('#legend').innerHTML=[['var(--r-ok)','FCD R ≥ '+T('0,8','0.8')],['var(--r-mid)',T('R 0,5–0,8','R 0.5–0.8')],['var(--r-bad)',T('R < 0,5','R < 0.5')],['var(--r-none)',T('bez FCD-a','no FCD')]].map(x=>`<span><i class="sw" style="background:${x[0]}"></i>${x[1]}</span>`).join('')+
+   `<span><i class="dot" style="background:var(--nap)"></i>${T('zapis na NAP-u','record on NAP')}</span><span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="var(--panel)" stroke="var(--br)" stroke-width="2"/></svg>${T('brojilo prometa (boja = R)','traffic counter (colour = R)')}</span><span><svg width="12" height="12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="var(--hak)"/></svg>${T('prijava HAK-u (simulirano)','report to HAK (simulated)')}</span><span><svg width="12" height="12" aria-hidden="true"><path d="M6 1L11 6L6 11L1 6Z" fill="var(--avl)"/></svg>${T('vozilo održavanja (AVL; prazno = stoji)','maintenance vehicle (AVL; hollow = stationary)')}</span><span><svg width="14" height="14" aria-hidden="true"><path d="M7 1 L13 12 H1 Z" fill="var(--p2)"/></svg>${T('anomalija','anomaly')}</span>`;
+  const sc=$('#srcs');sc.innerHTML=Object.entries(SRC).map(([k,v])=>`<span class="chip lnk" role="button" tabindex="0" data-feed="${k}" title="${T('Prikaži dolazne podatke','Show incoming data')}"><i class="dot" style="background:${v[1]}"></i>${esc(SRCN(k))}<span class="tag ${v[2]==='stvarni'?'t-real':'t-sim'}">${TAG(v[2])}</span></span>`).join('');bindSrcChips();
+}
+function bindSrcChips(){$('#srcs').querySelectorAll('[data-feed]').forEach(c=>{const go=()=>{state.ftab=FEEDOF[c.dataset.feed]||'nap';state.fsel=null;renderFeed(true);$('#feedcard').scrollIntoView({behavior:'smooth',block:'start'})};c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+function applyVB(){$('#map').setAttribute('viewBox',VB.map(v=>v.toFixed(1)).join(' '));drawDynamic()}
+function setupPanZoom(){
+  const m=$('#map');let st=null;
+  const toSvg=(cx,cy)=>{const r=m.getBoundingClientRect();return [VB[0]+(cx-r.left)/r.width*VB[2],VB[1]+(cy-r.top)/r.height*VB[3]]};
+  m.addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaY>0?1.2:1/1.2;const [x,y]=toSvg(e.clientX,e.clientY);const nw=Math.min(W*1.2,Math.max(40,VB[2]*k));const nh=nw*H/W;VB=[x-(x-VB[0])*nw/VB[2],y-(y-VB[1])*nh/VB[3],nw,nh];applyVB()},{passive:false});
+  m.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pick]'))return;st={x:e.clientX,y:e.clientY,vb:VB.slice()};m.setPointerCapture(e.pointerId);m.classList.add('drag')});
+  m.addEventListener('pointermove',e=>{if(!st)return;const r=m.getBoundingClientRect();VB[0]=st.vb[0]-(e.clientX-st.x)/r.width*VB[2];VB[1]=st.vb[1]-(e.clientY-st.y)/r.height*VB[3];$('#map').setAttribute('viewBox',VB.map(v=>v.toFixed(1)).join(' '))});
+  const end=()=>{if(st){st=null;m.classList.remove('drag');drawDynamic()}};m.addEventListener('pointerup',end);m.addEventListener('pointercancel',end);
+}
+const km=v=>LANG==='en'?v.toFixed(1):v.toFixed(1).replace('.',',');
+const unit=()=>VB[2]/W; // velicina simbola neovisna o zoomu
+function segR(sid,i){const f=D.fcd.seg[sid];if(!f)return null;return f.r[i]}
+function drawDynamic(){
+  if(!D)return;const t=now(),u=unit(),fi=Math.floor(state.min/5),isSim=state.day===D.fcd.day;
+  // FCD: za '+' segment uzmi gori R od oba smjera
+  D.segs.filter(s=>s.d==='+').forEach(s=>{let r=null;if(isSim){const m=D.segs.find(x=>x.d==='-'&&x.r===s.r&&Math.abs(x.a-s.a)<0.01);const a=segR(s.id,fi),b=m?segR(m.id,fi):-1;const v=[a,b].filter(x=>x!=null&&x>=0);r=v.length?Math.min(...v):-1}
+    s.el.setAttribute('stroke',isSim?rColor(r):'var(--r-none)');s.el.setAttribute('stroke-opacity',isSim?1:.55);
+    const sel=state.sel&&state.sel.k==='seg'&&(state.sel.id===s.id);s.el.setAttribute('stroke-width',sel?7:4);
+    s.hit.dataset.tip=`${s.r} km ${km(s.a)}–${km(s.b)} · ${F(s,'nm')} · `+(isSim?(r!=null&&r>=0?'FCD R = '+(r/100).toFixed(2).replace('.',LANG==='en'?'.':','):T('nema FCD sondi','no FCD probes')):T('FCD samo za 11. 11. (simulirano)','FCD only for 11 Nov (simulated)'))+T(' · klik za detalj',' · click for detail')});
+  gAvl.innerHTML='';
+  if(D.avl)D.avl.trk.forEach((k,j)=>{const m=k.m;let lo=0,hi=m.length-1,i=-1;while(lo<=hi){const md=(lo+hi)>>1;if(m[md]<=t){i=md;lo=md+1}else hi=md-1}
+    if(i<0)return;const age=t-m[i];const stat=k.v[i]<=5;
+    const stay=stat&&i+1<m.length&&Math.hypot((k.x[i+1]-k.x[i])*80.6,(k.y[i+1]-k.y[i])*111)<0.3;
+    if(age>20&&!stay)return;
+    const pts=[];for(let q=i;q>=0&&m[q]>=t-15;q--)pts.push(px(k.x[q],k.y[q]));
+    if(pts.length>1)svgEl('path',{d:'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'),fill:'none',stroke:'var(--avl)','stroke-width':2*u,'stroke-opacity':.45,'stroke-linecap':'round','stroke-linejoin':'round'},gAvl);
+    const [x,y]=px(k.x[i],k.y[i]);const s=9.5*u;const nm=D.avl.veh[j].nm;
+    svgEl('path',{d:`M${x} ${y-s}L${x+s} ${y}L${x} ${y+s}L${x-s} ${y}Z`,fill:stat?'var(--panel)':'var(--avl)',stroke:state.sel&&state.sel.k==='avl'&&state.sel.id===String(j)?'var(--sel)':'var(--avl)','stroke-width':(state.sel&&state.sel.k==='avl'&&state.sel.id===String(j)?3:1.6)*u,'data-pick':'avl:'+j,'data-tip':`${T('Vozilo održavanja','Maintenance vehicle')} ${nm} · ${stat?T('stoji','stationary'):k.v[i]+' km/h'} · ${T('zadnja točka','last point')} ${fmtT(m[i])}`},gAvl)});
+  gRec.innerHTML='';
+  D.recs.filter(r=>r.f0<=t&&t<r.f1).forEach(r=>{const [x,y]=px(r.lon,r.lat);const c=svgEl('circle',{cx:x,cy:y,r:10*u,fill:r.k==='sim'?'var(--vb)':'var(--nap)',stroke:'var(--panel)','stroke-width':2*u,'data-pick':'rec:'+r.id,tabindex:0,role:'button','aria-label':T('Zapis ','Record ')+r.id},gRec);
+    if(state.sel&&state.sel.k==='rec'&&state.sel.id===r.id)c.setAttribute('stroke','var(--sel)'),c.setAttribute('stroke-width',3*u)});
+  (D.hak||[]).forEach(h=>{if(!(h.t0<=t&&t<=h.t1))return;const [x,y]=px(h.lon,h.lat);const s=8.5*u;const cur=h.st.filter(z=>z[0]<=t).pop();
+    svgEl('rect',{x:x-s,y:y-s,width:2*s,height:2*s,rx:1.5*u,fill:'var(--hak)',stroke:'var(--panel)','stroke-width':1.4*u,'data-pick':'hak:'+h.id,'data-tip':`${h.id} · ${h.typ} · ${h.ch} · ${T('status','status')}: ${cur?cur[1]:''} · ${T('klik za poruke','click for messages')}`},gRec)});
+  gCnt.innerHTML='';const ci=Math.floor(t/5);
+  D.cnt.forEach(c=>{const [x,y]=px(c.lon,c.lat);const off=(c.dir==='1'?-1:1)*9*u;const v=c.v[ci],vp=c.vp[ci];const r=(v>0&&vp>0)?Math.round(v/vp*100):-1;
+    svgEl('rect',{x:x+off-7.5*u,y:y-7.5*u,width:15*u,height:15*u,fill:rColor(r),stroke:state.sel&&state.sel.k==='cnt'&&state.sel.id===c.id?'var(--sel)':'var(--br)','stroke-width':(state.sel&&state.sel.k==='cnt'&&state.sel.id===c.id?3:1.4)*u,'data-pick':'cnt:'+c.id,'data-tip':`${T('Brojilo prometa','Traffic counter')} ${c.stn} ${F(c,'lab')}: ${v>0?v+' km/h':T('nema podatka','no data')}${vp>0?T(' (uobičajeno ',' (usual ')+vp+')':''}`},gCnt)});
+  gAn.innerHTML='';
+  visibleAn().forEach(a=>{if(a.lat==null)return;const [x,y]=px(a.lon,a.lat);const s=17*u;const col=a.p===1?'var(--p1)':a.p===2?'var(--p2)':'var(--p3)';const fut=a.t>t;
+    const g=svgEl('g',{'data-pick':'an:'+a.id,opacity:fut?.35:1,tabindex:0,role:'button','aria-label':a.sc+' '+F(a,'nm')},gAn);
+    if(state.sel&&state.sel.k==='an'&&state.sel.id===a.id)svgEl('circle',{cx:x,cy:y-s*.6,r:28*u,fill:'none',stroke:'var(--sel)','stroke-width':3*u,class:'pulse'},g);
+    svgEl('path',{d:`M${x} ${y-s-10*u} l${s*.8} ${s*1.4} h${-s*1.6} z`,fill:col,stroke:state.sel&&state.sel.id===a.id?'var(--sel)':'var(--panel)','stroke-width':(state.sel&&state.sel.id===a.id?3:1.5)*u},g);
+    const tx=svgEl('text',{x:x,y:y-10*u-s*.15,'text-anchor':'middle','font-size':13*u,'font-weight':700,fill:'#fff','font-family':'Inter,sans-serif'},g);tx.textContent=a.sc.replace('SC','')});
+}
+$('#map')?.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(!p)return;const [k,id]=p.dataset.pick.split(':');if(k==='hak'){state.ftab='hak';const h=(D.hak||[]).find(x=>x.id===id);const cur=h?h.st.map((z,i)=>[z,i]).filter(q=>q[0][0]<=now()).pop():null;state.fsel=cur?'hk'+id+cur[1]:null;renderFeed(true);scrollToCard($('#feedcard'));return}state.sel={k,id};if(k==='rec')setTab('rec');render();setTimeout(showDetail,30)});
+$('#map')?.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const p=e.target.closest('[data-pick]');if(!p)return;e.preventDefault();const [k,id]=p.dataset.pick.split(':');if(k==='hak'){state.ftab='hak';const h=(D.hak||[]).find(x=>x.id===id);const cur=h?h.st.map((z,i)=>[z,i]).filter(q=>q[0][0]<=now()).pop():null;state.fsel=cur?'hk'+id+cur[1]:null;renderFeed(true);scrollToCard($('#feedcard'));return}state.sel={k,id};render()});
+$('#map')?.addEventListener('mousemove',e=>{const p=e.target.closest('[data-tip]');const tip=$('#tip');if(!p){tip.hidden=true;return}tip.textContent=p.dataset.tip;tip.hidden=false;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'});
+$('#map')?.addEventListener('mouseleave',()=>$('#tip').hidden=true);
+
+// --- red anomalija
+function visibleAn(){const t=now(),d0=state.day*1440,d1=d0+1440;
+  return D.an.filter(a=>{if(state.scope==='dan'&&!(a.t>=d0&&a.t<d1))return false;if(state.scope==='do'&&!(a.t>=d0&&a.t<=t))return false;if(state.sc.size&&!state.sc.has(a.sc))return false;if(state.pf&&a.p!==state.pf)return false;if(state.realf==='stvarni'&&!a.real)return false;if(state.realf==='sim'&&a.real)return false;return true})}
+function decOf(id){return dec[id]?.status||'otvoreno'}
+function renderLists(){
+  const rl=[['sve',T('Svi podaci','All data')],['stvarni',T('Samo stvarni','Real only')],['sim',T('Samo simulirani','Simulated only')]];
+  if(!state.realf)state.realf='sve';
+  $('#f-real').innerHTML=rl.map(([k,l])=>`<button class="fb" type="button" data-real="${k}" aria-pressed="${state.realf===k}">${l}</button>`).join('');
+  $('#f-real').querySelectorAll('[data-real]').forEach(b=>b.onclick=()=>{state.realf=b.dataset.real;render()});
+  const scopes=[['do',T('Do odabranog trenutka','Up to selected time')],['dan',T('Cijeli dan','Whole day')],['sve',T('Cijelo razdoblje','Whole period')]];
+  $('#f-scope').innerHTML=scopes.map(([k,l])=>`<button class="fb" type="button" data-scope="${k}" aria-pressed="${state.scope===k}">${l}</button>`).join('')+(state.pf?`<button class="fb" type="button" id="pfoff" aria-pressed="true" title="${T('Ukloni filtar','Remove filter')}">${T('samo P','P')}${state.pf}${T('',' only')} ×</button>`:'');
+  $('#f-scope').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{state.scope=b.dataset.scope;render()});
+  if($('#pfoff'))$('#pfoff').onclick=()=>{state.pf=null;render()};
+  const scs=[...new Set(D.an.map(a=>a.sc))].sort((a,b)=>parseFloat(a.slice(2))-parseFloat(b.slice(2))||a.localeCompare(b));
+  $('#f-sc').innerHTML=scs.map(s=>`<button class="fb" type="button" data-sc="${s}" aria-pressed="${state.sc.has(s)}">${s}</button>`).join('')+(state.sc.size?'<button class="fb" type="button" data-sc="">'+T('Svi','All')+'</button>':'');
+  $('#f-sc').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.dataset.sc;if(!s)state.sc.clear();else state.sc.has(s)?state.sc.delete(s):state.sc.add(s);render()});
+  const t=now();const list=visibleAn().slice().sort((a,b)=>a.p-b.p||b.t-a.t);
+  $('#queue').innerHTML=list.length?list.map(a=>{const dd=decOf(a.id);return `<li class="${state.sel&&state.sel.id===a.id?'on':''} ${a.t>t?'future':''}"><button type="button" data-an="${esc(a.id)}">
+    <span class="pr p${a.p}">P${a.p}</span><span class="qt">${esc(a.sc)} · ${esc(F(a,'nm'))}</span><span class="st st-${dd}">${STAT(dd)}</span>
+    <span class="qs">${esc(F(a,'place')||'')} · ${esc(fmtDT(a.t))} · ${a.ev.map(e=>esc(SRCN(e.src))).filter((v,i,x)=>x.indexOf(v)===i).join(', ')} · <span class="tag ${a.real?'t-real':'t-sim'}">${TAG(a.real?'stvarni':'simulirani')}</span></span></button></li>`}).join(''):'<li class="empty">'+T('Nema anomalija za ovaj izbor. Odaberite drugi dan ili „Cijelo razdoblje“.','No anomalies for this selection. Choose another day or “Whole period”.')+'</li>';
+  $('#queue').querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{state.sel={k:'an',id:b.dataset.an};const a=D.an.find(x=>x.id===b.dataset.an);if(a)focusOn(a.lon,a.lat);setTimeout(showDetail,30);if(a&&state.scope==='sve'){state.day=Math.floor(a.t/1440);state.min=a.t%1440;$('#day').value=state.day;$('#slider').value=state.min}render()});
+  $('#qcount').textContent=state.tab==='an'?list.length+T(' anomalija',' anomalies'):'';
+  // zapisi
+  const rf=[['aktivni',T('Aktivni u trenutku','Active at this time')],['dan',T('Aktivni toga dana','Active that day')],['oznake',T('S nalazima o kvaliteti','With quality findings')]];
+  $('#f-rec').innerHTML=rf.map(([k,l])=>`<button class="fb" type="button" data-rf="${k}" aria-pressed="${state.recf===k}">${l}</button>`).join('');
+  $('#f-rec').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.recf=b.dataset.rf;renderLists()});
+  const d0=state.day*1440,d1=d0+1440;
+  let recs=D.recs.filter(r=>state.recf==='aktivni'?(r.f0<=t&&t<r.f1):(r.f0<d1&&r.f1>d0));
+  if(state.realf==='stvarni')recs=recs.filter(r=>r.k!=='sim');else if(state.realf==='sim')recs=recs.filter(r=>r.k==='sim');
+  if(state.recf==='oznake')recs=recs.filter(r=>r.fl.some(f=>!/^smjer nije|^nema broja/.test(f)));
+  recs.sort((a,b)=>a.f0-b.f0);
+  $('#reclist').innerHTML=recs.length?recs.map(r=>`<li class="${state.sel&&state.sel.id===r.id?'on':''}"><button type="button" data-rec="${esc(r.id)}"><span class="dot" style="background:${r.k==='sim'?'var(--vb)':'var(--nap)'};margin-top:5px"></span><span class="qt">${esc(F(r,'typ'))} · <span class="mono">${esc(r.id)}</span></span><span class="note">${r.fl.length} ${T('nal.','find.')}</span><span class="qs">${esc(F(r,'loc'))} · ${esc(fmtDT(r.f0))} → ${esc(fmtDT(r.f1))}</span></button></li>`).join(''):'<li class="empty">'+T('Nema zapisa za ovaj izbor.','No records for this selection.')+'</li>';
+  $('#reclist').querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{state.sel={k:'rec',id:b.dataset.rec};const r=D.recById[b.dataset.rec];if(r)focusOn(r.lon,r.lat);render();setTimeout(showDetail,30)});
+  if(state.tab==='rec')$('#qcount').textContent=recs.length+T(' zapisa',' records');
+}
+
+// --- KPI
+function renderKpis(){
+  const t=now();const act=D.recs.filter(r=>r.f0<=t&&t<r.f1);
+  const dayAn=D.an.filter(a=>a.t>=state.day*1440&&a.t<=t);
+  const all=Object.values(dec);const pot=all.filter(x=>x.status==='potvrdeno').length,odb=all.filter(x=>x.status==='odbaceno').length;
+  const k=[[T('Aktivni zapisi na NAP-u','Active records on NAP'),act.length,'rec',T('prikaži zapise','show records')],[T('Anomalije danas do sada','Anomalies today so far'),dayAn.length,'an',T('prikaži popis','show list')],[T('P1 danas do sada','P1 today so far'),dayAn.filter(a=>a.p===1).length,'p1',T('prikaži samo P1','show P1 only')],[T('Odluke u razdoblju','Decisions in period'),pot+odb+' / '+D.an.length,'all',T('prikaži cijelo razdoblje','show whole period')],[T('Preciznost pravila','Rule precision'),(pot+odb)?Math.round(pot/(pot+odb)*100)+' %':'–',null]];
+  $('#kpis').innerHTML=k.map(x=>x[2]?`<button type="button" class="kpi go" data-kgo="${x[2]}" title="${esc(x[3])}"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="go-h">${esc(x[3])} →</div></button>`:`<div class="kpi"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div></div>`).join('');
+  $('#kpis').querySelectorAll('[data-kgo]').forEach(b=>b.onclick=()=>goList(b.dataset.kgo));
+}
+
+// --- detalj
+function nearestSegs(lat,lon){const c=[];D.segs.forEach(s=>{const m=s.c[Math.floor(s.c.length/2)];const d=Math.hypot((m[1]-lat)*111,(m[0]-lon)*80.6);c.push([d,s])});c.sort((a,b)=>a[0]-b[0]);const out={};for(const [d,s] of c){if(d>1.2)break;if(!out[s.d])out[s.d]=s}return Object.values(out)}
+function chartSeries(item,rec){
+  // vraca {kind, series:[{name,color,dash,pts:[[t,y]]}], y:[min,max], unit}
+  const t0=item.t0,t1=item.t1;
+  if(item.stn){const c=D.cntById[item.stn];const s=[],p=[];for(let tt=t0;tt<=t1;tt+=5){const i=tt/5|0;if(c.v[i]>0)s.push([tt,c.v[i]]);if(c.vp[i]>0)p.push([tt,c.vp[i]])}
+    return {title:T(`Brojilo prometa ${c.stn}, ${c.lab}: srednja brzina (stvarni podaci)`,`Traffic counter ${c.stn}, ${F(c,'lab')}: mean speed (real data)`),unit:'km/h',y:[0,120],series:[{name:T('uobičajeno','usual'),color:'var(--muted)',dash:'4 3',pts:p},{name:T('izmjereno','measured'),color:'var(--br)',pts:s}]}}
+  if(Math.floor(t0/1440)===D.fcd.day||Math.floor(t1/1440)===D.fcd.day){const segs=nearestSegs(item.lat,item.lon);if(!segs.length)return null;const base=D.fcd.day*1440;
+    const ser=segs.map((sg,k)=>{const f=D.fcd.seg[sg.id];const pts=[];if(f)for(let tt=Math.max(t0,base);tt<=Math.min(t1,base+1435);tt+=5){const v=f.r[(tt-base)/5|0];if(v>=0)pts.push([tt,v/100])}return {name:F(sg,'dl'),color:k?'var(--cs)':'var(--fcd)',pts}});
+    return {title:T(`VIATEL FCD (simulirano): brzina u odnosu na uobičajenu, ${segs[0].r} km ${segs[0].a.toFixed(1).replace('.',',')}`,`VIATEL FCD (simulated): speed relative to usual, ${segs[0].r} km ${segs[0].a.toFixed(1)}`),unit:'R',y:[0,1.2],series:ser}}
+  return null;
+}
+function drawChart(cs,item,rec){
+  const w=760,h=230,L=44,R=12,TP=14,Bm=30;const sx=t=>L+(t-item.t0)/(item.t1-item.t0)*(w-L-R),sy=v=>TP+(1-(v-cs.y[0])/(cs.y[1]-cs.y[0]))*(h-TP-Bm);
+  let s=`<svg id="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(cs.title)}">`;
+  if(rec){const a=Math.max(rec.f0,item.t0),b=Math.min(rec.f1,item.t1);if(b>a)s+=`<rect x="${sx(a)}" y="${TP}" width="${sx(b)-sx(a)}" height="${h-TP-Bm}" fill="var(--nap)" opacity=".14"/><text x="${sx(a)+4}" y="${TP+12}" font-size="11" fill="var(--nap)">${T('zapis na NAP-u','record on NAP')}</text>`;
+    if(rec.st>=item.t0&&rec.st<=item.t1)s+=`<line x1="${sx(rec.st)}" x2="${sx(rec.st)}" y1="${TP}" y2="${h-Bm}" stroke="var(--nap)" stroke-dasharray="4 3"/>`}
+  const yt=cs.unit==='R'?[0,.5,.8,1]:[0,30,60,90,120];
+  yt.forEach(v=>{s+=`<line x1="${L}" x2="${w-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" class="mono">${cs.unit==='R'?(LANG==='en'?v.toFixed(1):v.toFixed(1).replace('.',',')):v}</text>`});
+  const span=item.t1-item.t0,step=span>600?120:span>300?60:30;
+  for(let tt=Math.ceil(item.t0/step)*step;tt<=item.t1;tt+=step)s+=`<text x="${sx(tt)}" y="${h-10}" text-anchor="middle" font-size="11" fill="var(--muted)" class="mono">${fmtT(tt)}</text>`;
+  cs.series.forEach(se=>{if(!se.pts.length)return;let d='',prev=null;se.pts.forEach(p=>{d+=(prev!=null&&p[0]-prev<=10?'L':'M')+sx(p[0]).toFixed(1)+','+sy(Math.min(p[1],cs.y[1])).toFixed(1);prev=p[0]});s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.dash?1.4:2.2}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round"/>`});
+  const tn=now();if(tn>=item.t0&&tn<=item.t1)s+=`<line x1="${sx(tn)}" x2="${sx(tn)}" y1="${TP}" y2="${h-Bm}" stroke="var(--sel)" stroke-width="2"/>`;
+  if(item.mark!=null&&item.mark>=item.t0&&item.mark<=item.t1)s+=`<path d="M${sx(item.mark)} ${TP} l5 -8 h-10z" fill="var(--p1)"/>`;
+  s+=`<rect id="hov" x="${L}" y="${TP}" width="${w-L-R}" height="${h-TP-Bm}" fill="transparent"/></svg>`;
+  return {svg:s,sx,inv:x=>item.t0+(x-L)/(w-L-R)*(item.t1-item.t0),w};
+}
+function renderDetail(){
+  const el=$('#detail');const sel=state.sel;$('#dtags').innerHTML='';
+  if(!sel||!sel.id){$('#dtitle').textContent=T('Detalj','Detail');el.innerHTML='<div class="empty">'+T('Odaberite anomaliju u redu ili kliknite na kartu: anomaliju, zapis, os ceste, brojilo ili vozilo održavanja.','Select an anomaly in the queue or click the map: an anomaly, record, road section, counter or maintenance vehicle.')+'</div>';return}
+  if(sel.k==='seg'||sel.k==='cnt'||sel.k==='avl')return renderMapDetail(el,sel);
+  let a=null,rec=null;
+  if(sel.k==='an'){a=D.an.find(x=>x.id===sel.id);if(!a){el.innerHTML='';return}rec=a.rec?D.recById[a.rec]:null}else rec=D.recById[sel.id];
+  if(!rec&&!a)return;
+  const item=a?{t0:a.t-150,t1:a.t+90,lat:a.lat,lon:a.lon,stn:a.stn,mark:a.t}:{t0:Math.max(rec.f0-60,0),t1:Math.min(rec.f1+60,rec.f0+600),lat:rec.lat,lon:rec.lon,stn:null};
+  if(a&&rec){item.t0=Math.min(item.t0,rec.f0-45);item.t1=Math.max(item.t1,Math.min(rec.f1+45,item.t0+720))}
+  if(!item.stn){const near=D.cnt.map(c=>[Math.hypot((c.lat-item.lat)*111,(c.lon-item.lon)*80.6),c]).filter(x=>x[0]<1.5).sort((x,y)=>x[0]-y[0]);
+    if(near.length&&Math.floor(item.t0/1440)!==D.fcd.day){const pref=rec&&rec.dir?near.find(x=>x[1].lab===rec.dir):null;item.stn=(pref||near[0])[1].id}}
+  const cs=chartSeries(item,rec);
+  if(a){$('#dtitle').textContent=`${a.sc} · ${F(a,'nm')}`;$('#dtags').innerHTML=`<span class="pr p${a.p}">P${a.p}</span><span class="tag ${a.real?'t-real':'t-sim'}">${a.real?T('stvarni podaci','real data'):T('simulirani izvori','simulated sources')}</span>${a.gt?`<span class="tag t-sim">GT ${esc(a.gt)}</span>`:''}`}
+  else{$('#dtitle').textContent=`${T('Zapis','Record')} ${rec.id} · ${F(rec,'typ')}`;$('#dtags').innerHTML=`<span class="tag ${rec.k==='sim'?'t-sim':'t-real'}">${rec.k==='sim'?T('sintetički','synthetic'):T('stvarni zapis','real record')}</span>`}
+  let left='';
+  if(a)left+=`<p style="margin:0 0 10px">${esc(sc_d(a.sc)||'')} <span class="note">${esc(F(a,'place')||'')} · ${T('otkriveno','detected')} ${esc(fmtDT(a.t))}</span></p>`;
+  if(cs){const c=drawChart(cs,item,rec);left+=`<div style="font-size:13px;font-weight:600;margin-bottom:4px">${esc(cs.title)}</div><div style="overflow-x:auto">${c.svg}</div><div class="legend" style="padding:4px 0 0">${cs.series.map(s=>`<span><i class="sw" style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}<span><i class="sw" style="background:var(--sel)"></i>${T('odabrani trenutak','selected time')}</span>${rec?'<span><i class="sw" style="background:var(--nap);opacity:.4"></i>'+T('zapis na NAP-u','record on NAP')+'</span>':''}</div>`;state._chart=c;state._cs=cs}
+  else left+='<div class="box note">'+T('Za ovo mjesto i vrijeme nema brojila ni FCD-a. Dokaz je samo u zapisima izvora navedenima desno.','No counter or FCD for this place and time. The evidence is only in the source records listed on the right.')+'</div>';
+  if(rec){left+=`<h3 style="font-size:14px;margin:16px 0 6px">${T('Zapis WEB OSP-a na NAP-u','WEB OSP record on NAP')} <span class="mono">${esc(rec.id)}</span></h3><dl class="kv"><dt>${T('Tip','Type')}</dt><dd>${esc(F(rec,'typ'))}</dd><dt>${T('Mjesto','Location')}</dt><dd>${esc(F(rec,'loc')||'–')}</dd><dt>${T('Na NAP-u','On NAP')}</dt><dd class="mono">${esc(fmtDT(rec.f0))} → ${esc(fmtDT(rec.f1))}${rec.n?` · ${rec.n} ${T('dohvata','fetches')}`:''}</dd><dt>${T('Početak','Start')} <span class="note">overallStartTime</span></dt><dd class="mono">${rec.st!=null?esc(fmtDT(rec.st)):'–'}</dd><dt>${T('Kraj (prva verzija)','End (first version)')}</dt><dd class="mono">${rec.en!=null?esc(fmtDT(rec.en)):'–'}</dd><dt>${T('Preostale trake','Remaining lanes')} <span class="note">capacityRemaining</span></dt><dd>${esc(rec.cap)}${rec.tct?' · '+esc(rec.tct):''}</dd><dt>${T('Smjer','Direction')}</dt><dd>${esc(F(rec,'dir')||T('nije naveden','not given'))}</dd></dl>
+    <div class="flags" style="margin-top:8px">${(LANG==='en'&&rec.fl_en?rec.fl_en:rec.fl).map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</div><div class="rec-txt" style="margin-top:8px">${LANG==='en'?'<span class="note">Original text of the record (Croatian):</span><br>':''}${esc(rec.txt)}</div>`}
+  let right='';
+  if(a){right+=`<div class="box"><h3 style="margin:0;font-size:14px">${T('Dokazi po izvorima','Evidence by source')}</h3><ul class="ev">${a.ev.map(e=>{const s=SRC[e.src]||[e.src,'var(--muted)','']; return `<li><i class="dot" style="background:${s[1]};margin-top:5px"></i><span><span class="src">${esc(SRCN(e.src))}</span> <span class="mono note">${esc(e.t)}</span> <span class="tag ${s[2]==='stvarni'?'t-real':'t-sim'}">${esc(TAG(s[2]))}</span></span><span class="msg">${esc(F(e,'msg'))}</span></li>`}).join('')}</ul></div>`;
+    const dd=dec[a.id];
+    right+=`<div class="box"><h3 style="margin:0;font-size:14px">${T('Prijedlog sustava','System suggestion')}</h3><div style="font-size:13px">${esc(sc_s(a.sc)||'')}</div>
+      <label for="raz-in" class="note">${T('Razlog odbacivanja','Reason for rejection')} <span style="font-weight:400">${T('(obavezan pri odbacivanju)','(required to reject)')}</span></label><select id="raz-in">${['','pogrešno pravilo ili prag','netočan vanjski izvor','pogrešno smještanje na mrežu','drugi događaj, izvan opsega','ostalo (opisati u napomeni)'].map(o=>`<option value="${esc(o)}"${(dd?.razlog||'')===o?' selected':''}>${o?esc(RZ(o)):T('odaberite razlog','choose a reason')}</option>`).join('')}</select><label for="nap-in" class="note">${T('Napomena operatera','Operator note')}</label><textarea id="nap-in" placeholder="${T('npr. potvrđeno kamerom Dugopolje','e.g. confirmed by the Dugopolje camera')}">${esc(dd?.napomena||'')}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ok" type="button" id="b-pot" ${db?'':'disabled'}>${T('Potvrdi anomaliju','Confirm anomaly')}</button><button class="btn no" type="button" id="b-odb" ${db?'':'disabled'}>${T('Odbaci','Reject')}</button>${dd?'<button class="btn" type="button" id="b-reset">'+T('Vrati na otvoreno','Reopen')+'</button>':''}</div>
+      <div class="note" id="dec-note">${dd?`Status: <strong>${esc(STAT(dd.status))}</strong>${dd.razlog?T(' · razlog: ',' · reason: ')+esc(RZ(dd.razlog)):''}${dd.at?' · '+esc(new Date(dd.at).toLocaleString(LANG==='en'?'en-GB':'hr-HR')):''}`:(db?(dbState==='lokalno'?T('Odluka se sprema samo u ovom pregledniku.','The decision is saved in this browser only.'):T('Odluka se sprema za sve koji otvore ovu stranicu.','The decision is saved for everyone who opens this page.')):(dbState==='nema'?T('Spremanje odluka nije dostupno u ovom prikazu.','Saving decisions is not available in this view.'):T('Povezujem spremanje odluka…','Connecting decision storage…')))}</div></div>`}
+  else right+=`<div class="box note">${T('Zapis bez otvorene anomalije. Nalazi o kvaliteti zapisa navedeni su lijevo.','Record without an open anomaly. Quality findings for the record are listed on the left.')}</div>`;
+  el.innerHTML=`<div class="detail"><div style="min-width:0">${left}</div><div style="display:flex;flex-direction:column;gap:12px;min-width:0">${right}</div></div>`;
+  if(a){const save=async st=>{if(!db)return;const body={status:st,razlog:st==='odbaceno'?$('#raz-in').value:'',napomena:$('#nap-in').value.slice(0,1000),at:new Date().toISOString(),sc:a.sc};dec[a.id]=body;render();try{await db.collection('odluke').doc(a.id).set(body)}catch(e){$('#dec-note').textContent=T('Odluka nije spremljena (','Decision not saved (')+(e&&e.code||T('greška','error'))+T('). Pokušajte ponovno.','). Please try again.')}};
+    $('#b-pot')&&($('#b-pot').onclick=()=>save('potvrdeno'));$('#b-odb')&&($('#b-odb').onclick=()=>{if(!$('#raz-in').value){$('#dec-note').textContent=T('Za odbacivanje odaberite razlog: on se koristi za ugađanje pravila i pouzdanosti izvora.','Choose a reason to reject: it is used to tune the rules and source reliability.');$('#raz-in').focus();return}save('odbaceno')});
+    $('#b-reset')&&($('#b-reset').onclick=async()=>{delete dec[a.id];render();try{await db.collection('odluke').doc(a.id).delete()}catch(e){}})}
+  const hov=$('#hov');if(hov&&state._chart){hov.addEventListener('mousemove',e=>{const svg=$('#chart');const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*state._chart.w;const tt=Math.round(state._chart.inv(x)/5)*5;
+    const vals=state._cs.series.map(se=>{const p=se.pts.find(p=>p[0]===tt);return p?`${se.name}: ${state._cs.unit==='R'?(LANG==='en'?p[1].toFixed(2):p[1].toFixed(2).replace('.',',')):Math.round(p[1])+' km/h'}`:null}).filter(Boolean);
+    const tip=$('#tip');tip.textContent=fmtDT(tt)+(vals.length?' · '+vals.join(' · '):T(' · nema podatka',' · no data'));tip.hidden=false;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'});
+    hov.addEventListener('mouseleave',()=>$('#tip').hidden=true);
+    hov.addEventListener('click',e=>{const svg=$('#chart');const r=svg.getBoundingClientRect();const tt=Math.round(state._chart.inv((e.clientX-r.left)/r.width*state._chart.w)/5)*5;state.day=Math.floor(tt/1440);state.min=((tt%1440)+1440)%1440;$('#day').value=state.day;$('#slider').value=state.min;render()})}
+}
+
+// --- detalj za os ceste, brojilo i vozilo odrzavanja
+function nearbyHtml(lat,lon,d0,d1,rad){
+  const recs=D.recs.filter(r=>r.f0<d1&&r.f1>d0&&Math.hypot((r.lat-lat)*111,(r.lon-lon)*80.6)<rad);
+  const ans=D.an.filter(a=>a.t>=d0&&a.t<d1&&a.lat!=null&&Math.hypot((a.lat-lat)*111,(a.lon-lon)*80.6)<rad);
+  let h=`<div class="box"><h3 style="margin:0;font-size:14px">${T('U blizini toga dana','Nearby on this day')}</h3>`;
+  if(!recs.length&&!ans.length)h+=`<div class="note">${T('Nema zapisa NAP-a ni anomalija unutar ','No NAP records or anomalies within ')+rad+' km.'}</div>`;
+  else h+='<ul class="ev">'+ans.map(a=>`<li><i class="dot" style="background:var(--p${a.p});margin-top:5px"></i><span><button type="button" class="fb" data-go="an:${esc(a.id)}">${esc(a.sc)}</button> <span class="mono note">${esc(fmtT(a.t))}</span></span><span class="msg">${esc(F(a,'nm'))}</span></li>`).join('')
+    +recs.map(r=>`<li><i class="dot" style="background:var(--nap);margin-top:5px"></i><span><button type="button" class="fb" data-go="rec:${esc(r.id)}">${T('zapis','record')} ${esc(r.id)}</button> <span class="mono note">${esc(fmtT(Math.max(r.f0,d0)))}–${esc(r.f1<d1?fmtT(r.f1):'…')}</span></span><span class="msg">${esc(F(r,'typ'))}</span></li>`).join('')+'</ul>';
+  return h+'</div>';
+}
+function avlNear(lat,lon,d0,d1,rad){
+  if(!D.avl)return [];const out=[];
+  D.avl.trk.forEach((k,j)=>{let last=-1e9,cnt=0,first=null;for(let i=0;i<k.m.length;i++){const m=k.m[i];if(m<d0||m>=d1)continue;if(Math.hypot((k.y[i]-lat)*111,(k.x[i]-lon)*80.6)>rad)continue;if(m-last>10){cnt++;if(first==null)first=m}last=m}
+    if(cnt)out.push({nm:D.avl.veh[j].nm,cnt,first})});return out;
+}
+function renderMapDetail(el,sel){
+  const d0=state.day*1440,d1=d0+1440;let title='',tags='',left='',right='',cs=null,item={t0:d0,t1:d1-5};
+  if(sel.k==='seg'){
+    const s=D.segById[sel.id];if(!s){el.innerHTML='';return}
+    const mate=D.segs.find(x=>x.d!==s.d&&x.r===s.r&&Math.abs(x.a-s.a)<0.01);const m=s.c[Math.floor(s.c.length/2)];item.lat=m[1];item.lon=m[0];
+    title=`${s.r} km ${km(s.a)}–${km(s.b)} · ${F(s,'nm')}`;
+    tags=`<span class="tag t-real">${T('referentna mreža S9','reference network S9')}</span>`;
+    if(state.day===D.fcd.day){const base=D.fcd.day*1440;
+      cs={title:T('VIATEL FCD (simulirano): brzina u odnosu na uobičajenu, cijeli dan','VIATEL FCD (simulated): speed relative to usual, whole day'),unit:'R',y:[0,1.2],
+        series:[s,mate].filter(Boolean).map((sg,i)=>{const f=D.fcd.seg[sg.id];const pts=[];if(f)for(let tt=d0;tt<d1;tt+=5){const v=f.r[(tt-base)/5|0];if(v>=0)pts.push([tt,v/100])}return {name:F(sg,'dl'),color:i?'var(--cs)':'var(--fcd)',pts}})}}
+    else{const near=D.cnt.map(c=>[Math.hypot((c.lat-item.lat)*111,(c.lon-item.lon)*80.6),c]).filter(x=>x[0]<1.5).sort((x,y)=>x[0]-y[0]);
+      if(near.length){item.stn=near[0][1].id;cs=chartSeries(item,null)}}
+    if(!cs)left+=`<div class="box note">${T('FCD postoji samo za simulirani dan 11. 11., a na ovom odsječku nema stvarnog brojila. Odaberite 11. 11. za prikaz omjera brzine R.','FCD exists only for the simulated day 11 Nov, and this section has no real counter. Choose 11 Nov to see the speed ratio R.')}</div>`;
+    left+=`<dl class="kv" style="margin-top:12px"><dt>${T('Odsječak','Section')}</dt><dd class="mono">${esc(s.id)}${mate?' / '+esc(mate.id):''}</dd><dt>${T('Cesta i stacionaža','Road and chainage')}</dt><dd>${esc(s.r)} km ${km(s.a)}–${km(s.b)}</dd><dt>${T('Smjerovi','Directions')}</dt><dd>${esc([s,mate].filter(Boolean).map(x=>F(x,'dl')).join(' · '))}</dd>${s.vf?`<dt>${T('Slobodna brzina','Free-flow speed')}</dt><dd>${s.vf} km/h</dd>`:''}</dl>`;
+    const av=avlNear(item.lat,item.lon,d0,d1,0.3);
+    right+=`<div class="box"><h3 style="margin:0;font-size:14px">${T('Vozila održavanja (AVL) toga dana','Maintenance vehicles (AVL) on this day')}</h3>${av.length?'<ul class="ev">'+av.map(v=>`<li><i class="dot" style="background:var(--avl);margin-top:5px"></i><span><span class="src">${esc(v.nm)}</span> <span class="mono note">${T('prvi put','first')} ${esc(fmtT(v.first))}</span></span><span class="msg">${v.cnt} ${T(v.cnt===1?'prolaz ili zadržavanje':'prolaza ili zadržavanja',v.cnt===1?'pass or stop':'passes or stops')}</span></li>`).join('')+'</ul>':`<div class="note">${T('Nijedno vozilo nije prošlo ovim odsječkom.','No vehicle passed this section.')}</div>`}</div>`;
+    right+=nearbyHtml(item.lat,item.lon,d0,d1,1);
+  }else if(sel.k==='cnt'){
+    const c=D.cntById[sel.id];if(!c){el.innerHTML='';return}item.lat=c.lat;item.lon=c.lon;item.stn=c.id;
+    title=`${T('Brojilo prometa','Traffic counter')} ${c.stn} · ${F(c,'lab')}`;tags=`<span class="tag t-real">${T('stvarni podaci','real data')}</span>`;
+    cs=chartSeries(item,null);
+    const ci=Math.floor(now()/5),v=c.v[ci],vp=c.vp[ci];
+    left+=`<dl class="kv" style="margin-top:12px"><dt>${T('Sada','Now')}</dt><dd>${v>0?v+' km/h':T('nema podatka','no data')}${vp>0?T(' · uobičajeno ',' · usual ')+vp+' km/h':''}</dd><dt>${T('Izvor','Source')}</dt><dd>${T('brojilo HC-a objavljeno na NAP-u (S6), interval 5 min','HC counter published on NAP (S6), 5-min interval')}</dd></dl>`;
+    right+=nearbyHtml(c.lat,c.lon,d0,d1,1.5);
+  }else{
+    const j=+sel.id,k=D.avl?.trk[j];if(!k){el.innerHTML='';return}const nm=D.avl.veh[j].nm;
+    title=`${T('Vozilo održavanja','Maintenance vehicle')} ${nm}`;tags=`<span class="tag t-real">VIATEL AVL · ${T('stvarni podaci','real data')}</span>`;
+    const pts=[];let dist=0,px0=null,stops=[],st0=null,lastm=null;
+    for(let i=0;i<k.m.length;i++){const m=k.m[i];if(m<d0||m>=d1)continue;pts.push([m,k.v[i]]);
+      if(px0){const dd=Math.hypot((k.y[i]-px0[1])*111,(k.x[i]-px0[0])*80.6);if(dd<5)dist+=dd}px0=[k.x[i],k.y[i]];
+      if(k.v[i]<=5){if(st0==null)st0=[m,k.x[i],k.y[i]]}else if(st0!=null){if(m-st0[0]>=15)stops.push([st0[0],m,st0[1],st0[2]]);st0=null}lastm=m}
+    cs={title:T('Brzina vozila prema AVL-u (zadnja točka u minuti)','Vehicle speed from AVL (last point per minute)'),unit:'km/h',y:[0,120],series:[{name:nm,color:'var(--avl)',pts:pts.map((p,i)=>p)}]};
+    cs.dots=true;
+    left+=`<dl class="kv" style="margin-top:12px"><dt>${T('Točaka toga dana','Points on this day')}</dt><dd>${pts.length}</dd><dt>${T('Prijeđeno (u obuhvatu karte)','Distance (within map area)')}</dt><dd>${Math.round(dist)} km</dd><dt>${T('Prva i zadnja točka','First and last point')}</dt><dd class="mono">${pts.length?esc(fmtT(pts[0][0]))+' – '+esc(fmtT(lastm)):'–'}</dd></dl><div class="note" style="margin-top:6px">${T('Vrijeme je trenutak prijema na poslužitelju; točke stižu u paketima svakih 30 s.','Time is the server receive time; points arrive in batches every 30 s.')}</div>`;
+    right+=`<div class="box"><h3 style="margin:0;font-size:14px">${T('Zaustavljanja od najmanje 15 min','Stops of at least 15 min')}</h3>${stops.length?'<ul class="ev">'+stops.map(z=>{const near=D.recs.some(r=>r.f0<z[1]+60&&r.f1>z[0]-60&&Math.hypot((r.lat-z[3])*111,(r.lon-z[2])*80.6)<1);return `<li><i class="dot" style="background:${near?'var(--nap)':'var(--muted)'};margin-top:5px"></i><span><button type="button" class="fb" data-time="${z[0]}">${esc(fmtT(z[0]))}–${esc(fmtT(z[1]))}</button></span><span class="msg">${near?T('uz zapis NAP-a u krugu 1 km','with a NAP record within 1 km'):T('bez zapisa NAP-a u blizini','no NAP record nearby')}</span></li>`}).join('')+'</ul>':`<div class="note">${T('Nema dužih zaustavljanja u obuhvatu karte.','No longer stops within the map area.')}</div>`}</div>`;
+  }
+  $('#dtitle').textContent=title;$('#dtags').innerHTML=tags;
+  if(cs){const c=drawChart(cs,item,null);left=`<div style="font-size:13px;font-weight:600;margin-bottom:4px">${esc(cs.title)}</div><div style="overflow-x:auto">${c.svg}</div><div class="legend" style="padding:4px 0 0">${cs.series.map(x=>`<span><i class="sw" style="background:${x.color}"></i>${esc(x.name)}</span>`).join('')}<span><i class="sw" style="background:var(--sel)"></i>${T('odabrani trenutak','selected time')}</span></div>`+left;state._chart=c;state._cs=cs}
+  else state._chart=null;
+  el.innerHTML=`<div class="detail"><div style="min-width:0">${left}</div><div style="display:flex;flex-direction:column;gap:12px;min-width:0">${right}</div></div>`;
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.go.split(':');state.sel={k,id};if(k==='rec')setTab('rec');render()});
+  el.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{const tt=+b.dataset.time;state.min=tt%1440;$('#slider').value=state.min;render()});
+  const hov=$('#hov');if(hov&&state._chart){hov.addEventListener('mousemove',e=>{const svg=$('#chart');const r=svg.getBoundingClientRect();const tt=Math.round(state._chart.inv((e.clientX-r.left)/r.width*state._chart.w)/5)*5;
+    const vals=state._cs.series.map(se=>{let best=null;for(const p of se.pts)if(Math.abs(p[0]-tt)<=(state._cs.dots?3:0)&&(!best||Math.abs(p[0]-tt)<Math.abs(best[0]-tt)))best=p;return best?`${se.name}: ${state._cs.unit==='R'?(LANG==='en'?best[1].toFixed(2):best[1].toFixed(2).replace('.',',')):Math.round(best[1])+' km/h'}`:null}).filter(Boolean);
+    const tip=$('#tip');tip.textContent=fmtDT(tt)+(vals.length?' · '+vals.join(' · '):T(' · nema podatka',' · no data'));tip.hidden=false;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'});
+    hov.addEventListener('mouseleave',()=>$('#tip').hidden=true);
+    hov.addEventListener('click',e=>{const svg=$('#chart');const r=svg.getBoundingClientRect();const tt=Math.round(state._chart.inv((e.clientX-r.left)/r.width*state._chart.w)/5)*5;state.min=((tt%1440)+1440)%1440;$('#slider').value=state.min;render()})}
+}
+
+function focusOn(lon,lat){if(lon==null||lat==null)return;if(lon<B.x0||lon>B.x1||lat<B.y0||lat>B.y1)return;const [x,y]=px(lon,lat);
+  const w=Math.min(VB[2],W*0.45),h=w*H/W;VB=[x-w/2,y-h/2,w,h];applyVB()}
+function scrollToCard(c){if(!c)return;const off=[...document.querySelectorAll('header,.timebar')].filter(e=>getComputedStyle(e).position==='sticky'||getComputedStyle(e).position==='fixed').reduce((m,e)=>Math.max(m,e.getBoundingClientRect().bottom),0);const r=c.getBoundingClientRect();if(r.top<off||r.top>innerHeight*0.5)scrollTo({top:scrollY+r.top-off-10,behavior:'smooth'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}
+function goList(k){
+  if(k==='rec'){setTab('rec')}else{setTab('an');state.sc=new Set();state.pf=k==='p1'?1:null;state.scope=k==='all'?'sve':'do'}
+  render();scrollToCard($('#queue').closest('.card'));
+}
+function showDetail(){const c=$('#detail')?.closest('.card');if(!c)return;const r=c.getBoundingClientRect();if(r.top>innerHeight-120||r.bottom<0){const off=[...document.querySelectorAll('header,.timebar')].filter(e=>getComputedStyle(e).position==='sticky'||getComputedStyle(e).position==='fixed').reduce((m,e)=>Math.max(m,e.getBoundingClientRect().bottom),0);scrollTo({top:scrollY+r.top-off-10,behavior:'smooth'})}}
+
+// ---------- dolazni podaci po izvorima
+let FD=null;const FEEDOF={NAP:'nap',AVL:'avl',FCD:'fcd',VB:'mno',CS:'cs',HAK:'hak',HAKR:'hakr',BR:'cnt'};
+const FTABS=[['nap','WEB OSP (NAP)','NAP','stvarni'],['s10',T('Dnevnik dohvaćanja (S10)','Fetch log (S10)'),'NAP','stvarni'],['fcd','VIATEL FCD','FCD','simulirani'],['avl','VIATEL AVL','AVL','stvarni'],['mno',T('Virtualna brojila (S11)','Virtual counters (S11)'),'VB','simulirani'],['cs','Be-Mobile (S5)','CS','simulirani'],['cnt',T('Brojila prometa (S6)','Traffic counters (S6)'),'BR','stvarni']];
+let fSeen=new Set(),fLastTab=null;const MAXR=150;
+const fmtTs=t=>{const m=((t%1440)+1440)%1440;const s=Math.floor((m-Math.floor(m))*60);return pad(Math.floor(m/60))+':'+pad(Math.floor(m)%60)+':'+pad(s)};
+const ago=dt=>dt<1?T('upravo sada','just now'):dt<60?T('prije ','')+Math.round(dt)+T(' min',' min ago'):dt<1440?T('prije ','')+(dt/60).toFixed(1).replace('.',T(',','.'))+T(' h',' h ago'):T('prije ','')+Math.round(dt/1440)+T(' d',' d ago');
+const num=(v,d=0)=>LANG==='en'?(+v).toFixed(d):(+v).toFixed(d).replace('.',',');
+function feedData(tab,t){
+  // vraća {meta:[...], cols:[...], rows:[{k,t,cells,raw,clk}], empty, last, n60}
+  const d0=state.day*1440;const R=[];let meta=[],cols=[],empty=null;
+  if(tab==='nap'){
+    meta=[T('DATEX II v3 (JSON), dohvat svakih 5 min','DATEX II v3 (JSON), fetched every 5 min'),T('pilot regija; tokovi S1 i S2','pilot region; feeds S1 and S2')];
+    cols=[T('Vrijeme dohvata','Fetch time'),T('Tok','Feed'),T('Zapis','Record'),T('Verzija','Version'),T('Događaj','Event'),T('Tip i lokacija','Type and location')];
+    if(!FD)return {meta,cols,rows:[],empty:FD===false?T('Dolazni podaci nisu se učitali.','Incoming data failed to load.'):T('Učitavam…','Loading…')};
+    const first={};for(const e of FD.nap){if(first[e.id]==null)first[e.id]=e.t}
+    const items=FD.nap.filter(e=>e.t<=t).map(e=>({e,kind:first[e.id]===e.t?'novi':'ver'}));
+    D.recs.forEach(r=>{if(r.f1<=t&&r.f1<(D.days*1440-10))items.push({e:{t:r.f1,id:r.id,k:r.k==='radovi'?'S2':'S1',ver:'',raw:null},kind:'del'})});
+    items.sort((a,b)=>b.e.t-a.e.t);
+    items.slice(0,80).forEach((x,i)=>{const r=D.recById[x.e.id];const lab=x.kind==='novi'?T('novi zapis','new record'):x.kind==='del'?T('uklonjen iz objave','removed from publication'):T('nova verzija','new version');
+      R.push({k:'nap'+x.e.id+x.e.t+x.kind,t:x.e.t,clk:x.e.raw?i:null,raw:x.e.raw,cells:[`<span class="mono">${fmtDT(Math.floor(x.e.t))}${fmtTs(x.e.t).slice(5)}</span>`,x.e.k,`<span class="mono">${esc(x.e.id)}</span>`,esc(x.e.ver||'–'),`<span class="tag ${x.kind==='del'?'st-odbaceno':x.kind==='novi'?'st-potvrdeno':'st-otvoreno'}">${lab}</span>`,r?esc(F(r,'typ'))+' · '+esc(F(r,'loc')):'']})});
+  }else if(tab==='s10'){
+    meta=[T('dnevnik vlastitog kolektora','own collector log'),T('cilj: dohvat svakih 5 min','target: fetch every 5 min')];
+    cols=[T('Dohvat','Fetch'),T('Vrijeme','Time'),T('Razmak od prethodnog','Gap from previous'),T('Odgovor','Response'),T('Aktivnih zapisa u pilot regiji','Active records in pilot region')];
+    if(!FD)return {meta,cols,rows:[],empty:T('Učitavam…','Loading…')};
+    const a=FD.fetch;let hi=a.length-1;while(hi>=0&&a[hi]>t)hi--;
+    for(let i=hi;i>=Math.max(0,hi-60);i--){const ft=a[i];const g=i>0?ft-a[i-1]:null;const act=D.recs.filter(r=>r.f0<=ft&&r.f1>=ft).length;
+      R.push({k:'f'+i,t:ft,cells:[`<span class="mono">#${i+1}</span>`,`<span class="mono">${fmtDT(Math.floor(ft))}${fmtTs(ft).slice(5)}</span>`,g==null?'–':`<span class="mono">${Math.floor(g)} min ${pad(Math.round((g-Math.floor(g))*60)%60)} s</span>`,'<span class="tag st-potvrdeno">HTTP 200</span>',String(act)]})}
+  }else if(tab==='fcd'){
+    meta=[T('agregat po segmentu od 400 m, interval 5 min','aggregate per 400 m segment, 5-min interval'),T('isporuka ~1 min nakon kraja intervala','delivered ~1 min after interval end')];
+    cols=[T('Interval','Interval'),T('Segment','Segment'),T('Cesta, km','Road, km'),T('Smjer','Direction'),T('Sondi','Probes'),T('Brzina','Speed'),'R'];
+    if(state.day!==D.fcd.day)return {meta,cols,rows:[],empty:'simday'};
+    const base=D.fcd.day*1440;const last=Math.floor((t-base-6)/5);
+    for(let k=last;k>=Math.max(0,last-1);k--){const ts=base+k*5;D.segs.forEach(sg=>{const f=D.fcd.seg[sg.id];if(!f)return;const n=f.n[k],r=f.r[k];if(!(n>0)||r<0)return;
+      const v=Math.round(r/100*(sg.vf||80));R.push({k:'fc'+sg.id+k,t:ts+6,raw:{seg_id:sg.id,vrijeme:fmtDT(ts),broj_sondi:n,brzina_kmh:v},cells:[`<span class="mono">${fmtT(ts)}–${fmtT(ts+5)}</span>`,`<span class="mono">${sg.id}</span>`,`${sg.r} ${num(sg.a,1)}–${num(sg.b,1)}`,esc(F(sg,'dl')||''),String(n),v+' km/h',num(r/100,2)]})})}
+  }else if(tab==='avl'){
+    meta=[T('GPS tragovi 13 vozila održavanja HC-a','GPS tracks of 13 HC maintenance vehicles'),T('paketi svakih ~30 s; prikaz zadnjih 15 min','batches every ~30 s; last 15 min shown')];
+    cols=[T('Vrijeme','Time'),T('Vozilo','Vehicle'),T('Registracija','Plate'),'lat','lon',T('Brzina','Speed')];
+    D.avl.trk.forEach((k,j)=>{for(let i=k.m.length-1;i>=0;i--){const m=k.m[i];if(m>t)continue;if(m<t-15)break;const v=D.avl.veh[j];
+      R.push({k:'av'+j+'_'+m,t:m,raw:{registracija:v.id,naziv_vozila:v.nm,lat:k.y[i],lon:k.x[i],brzina:k.v[i],vrijeme:fmtDT(m)},cells:[`<span class="mono">${fmtT(m)}</span>`,esc(v.nm),`<span class="mono">${esc(v.id)}</span>`,`<span class="mono">${k.y[i].toFixed(4)}</span>`,`<span class="mono">${k.x[i].toFixed(4)}</span>`,k.v[i]<=5?T('stoji','stationary'):k.v[i]+' km/h']})}});
+    R.sort((a,b)=>b.t-a.t);
+  }else if(tab==='mno'){
+    meta=[T('procjena toka iz mobilne mreže, interval 15 min','flow estimate from the mobile network, 15-min interval'),T('objava ~30 min nakon početka intervala','published ~30 min after interval start')];
+    cols=[T('Objavljeno','Published'),T('Interval','Interval'),T('Lokacija','Site'),T('Cesta, km','Road, km'),T('Tok / 15 min','Flow / 15 min'),T('Tok / h','Flow / h'),T('Uređaja (TA)','Devices (TA)')];
+    if(!FD)return {meta,cols,rows:[],empty:T('Učitavam…','Loading…')};
+    if(state.day!==D.fcd.day)return {meta,cols,rows:[],empty:'simday'};
+    const L=FD.mno.filter(x=>x[0]<=t).sort((a,b)=>b[0]-a[0]).slice(0,80);
+    L.forEach(x=>R.push({k:'mn'+x[2]+x[1],t:x[0],raw:{site_id:x[2],cesta:x[3],mjesto:x[4],km_os:x[5],interval_od:fmtDT(x[1]),objavljeno:fmtDT(Math.floor(x[0]))+fmtTs(x[0]).slice(5),procj_tok_voz_15min:x[6],procj_tok_voz_h:x[7],mae_modela_voz_15min:x[8],uredjaja_ta_cesta:x[9]},
+      cells:[`<span class="mono">${fmtTs(x[0])}</span>`,`<span class="mono">${fmtT(x[1])}–${fmtT(x[1]+15)}</span>`,esc(x[4]),`${esc(x[3])} ${num(x[5],1)}`,`${x[6]} ± ${num(x[8],0)}`,String(x[7]),String(x[9])]}));
+  }else if(tab==='cs'){
+    meta=[T('prijave korisnika i zagušenja iz aplikacije','user reports and jams from the app'),T('prijave odmah; zagušenja svake 2 min','reports immediately; jams every 2 min')];
+    cols=[T('Vrijeme','Time'),T('Vrsta','Kind'),'ID',T('Tip','Type'),T('Cesta, smjer, km','Road, direction, km'),T('Detalj','Detail')];
+    if(!FD)return {meta,cols,rows:[],empty:T('Učitavam…','Loading…')};
+    if(state.day!==D.fcd.day)return {meta,cols,rows:[],empty:'simday'};
+    FD.csr.filter(x=>x[0]!=null&&x[0]<=t).forEach(x=>R.push({k:'cr'+x[1],t:x[0],raw:{uuid:x[1],tip:x[2],podtip:x[3],cesta:x[4],smjer:x[5],km_os:x[6],potvrde:x[7],nije_tamo:x[8],pouzdanost:x[9]},
+      cells:[`<span class="mono">${fmtT(x[0])}</span>`,T('prijava','report'),`<span class="mono">${esc(x[1])}</span>`,esc(x[3]||x[2]),`${esc(x[4])}, ${esc(x[5])}, ${num(x[6],1)}`,T('potvrda ','confirmations ')+x[7]+T(', „nije tamo” ',', “not there” ')+x[8]+(x[10]!=null&&x[10]<=t?T(' · uklonjena',' · removed'):'')]}));
+    FD.csj.filter(x=>x[0]<=t&&x[0]>t-10).forEach(x=>R.push({k:'cj'+x[1]+x[0],t:x[0],raw:{snimka:fmtT(x[0]),uuid:x[1],cesta:x[2],smjer:x[3],km_od:x[4],km_do:x[5],brzina_kmh:x[6],duljina_m:x[7],kasnjenje_s:x[8],razina:x[9]},
+      cells:[`<span class="mono">${fmtT(x[0])}</span>`,T('zagušenje','jam'),`<span class="mono">${esc(x[1])}</span>`,T('razina ','level ')+x[9],`${esc(x[2])}, ${esc(x[3])}, ${num(x[4],1)}–${num(x[5],1)}`,`${num(x[6],0)} km/h, ${x[7]} m, +${x[8]} s`]}));
+    R.sort((a,b)=>b.t-a.t);
+  }else if(tab==='hak'){
+    meta=[T('prijave korisnika HAK-u: poziv 1987, aplikacija, pomoć na cesti','user reports to HAK: 1987 call, app, roadside assistance'),T('svaka promjena statusa je poruka','every status change is a message')];
+    cols=[T('Vrijeme','Time'),T('Prijava','Report'),T('Kanal','Channel'),T('Status','Status'),T('Tip','Type'),T('Prijavljena lokacija','Reported location'),T('Napomena','Note')];
+    if(state.day!==D.fcd.day)return {meta,cols,rows:[],empty:'simday'};
+    const STC={'zaprimljeno':'st-otvoreno','provjereno':'st-potvrdeno','proslijeđeno HC-u':'st-potvrdeno','objavljeno na HAK-u':'st-potvrdeno','nije potvrđeno':'st-odbaceno','zatvoreno':'st-otvoreno'};
+    const STE={'zaprimljeno':'received','provjereno':'verified','proslijeđeno HC-u':'forwarded to HC','objavljeno na HAK-u':'published by HAK','nije potvrđeno':'not confirmed','zatvoreno':'closed','spojeno s HAK-001':'merged with HAK-001'};
+    (D.hak||[]).forEach(h=>h.st.forEach((x,i)=>{if(x[0]>t)return;const raw={id:h.id,kanal:h.ch,tip:h.typ,cesta:h.r,smjer:h.d==='+'?'+':'-',km_os:h.km,lokacija_prijavljena:h.loc,opis:h.txt,status:x[1],vrijeme_statusa:fmtDT(x[0]),napomena:x[2]};
+      R.push({k:'hk'+h.id+i,t:x[0]+i*0.001,raw,cells:[`<span class="mono">${fmtT(x[0])}</span>`,`<span class="mono">${esc(h.id)}</span>`,esc(h.ch),`<span class="tag ${STC[x[1]]||'st-otvoreno'}">${esc(T(x[1],STE[x[1]]||x[1]))}</span>`,esc(h.typ),`${esc(h.r)} ${h.d==='+'?T('(+)','(+)'):T('(−)','(−)')} km ${num(h.km,1)} · ${esc(h.loc)}`,esc(x[2]||'')]})}));
+    R.sort((a,b)=>b.t-a.t);
+  }else if(tab==='hakr'){
+    const H=D.hakr;meta=[T('dva GeoJSON toka (EPSG:4326), cijela Hrvatska','two GeoJSON feeds (EPSG:4326), all of Croatia'),T('stvarni snimci 14. 12. 2026.: događaji i zatvaranja oko 13:01, radovi oko 13:28; ne ovise o vremenu na klizaču','real snapshots, 14 Dec 2026: events and closures about 13:01, roadworks about 13:28; independent of the time slider'),T('cesta, utjecaj i napomene izvedeni su iz teksta opisa','road, impact and notes are derived from the description text')];
+    cols=[T('Zapis','Record'),T('Tok','Feed'),T('Kategorija','Category'),T('Cesta','Road'),T('Utjecaj (iz teksta)','Impact (from text)'),T('Vrijedi od – do','Valid from – to'),T('Opis','Description'),T('Napomene','Notes')];
+    if(!H)return {meta,cols,rows:[],empty:T('Nema podataka.','No data.')};
+    const dshort=x=>x.slice(8,10)+'.'+x.slice(5,7)+'.'+x.slice(2,4)+' '+x.slice(11,16);
+    const hf=state.hakf||'sve';
+    H.items.filter(h=>hf==='sve'||(hf==='dog'&&h.feed==='dog')||(hf==='rw'&&h.feed==='rw')||(hf==='pilot'&&h.pilot)||(hf==='nap'&&h.nap)||(hf==='fl'&&h.fl.some(f=>!/^pomični/.test(f)))).forEach((h,i)=>{const fl=LANG==='en'?h.fl_en:h.fl;
+      R.push({k:'hr'+h.id,t:-i,raw:h.raw,cells:[`<span class="mono">${esc(h.id8)}</span>${h.pilot?` <span class="tag t-real">${T('pilot regija','pilot region')}</span>`:''}`,h.feed==='rw'?T('radovi','roadworks'):T('događaji i zatvaranja','events and closures'),esc(LANG==='en'?h.cat_en:h.cat),`${esc(h.road||'–')} <span class="note">${esc(LANG==='en'?h.cls_en:h.cls)}</span>`,esc(LANG==='en'?h.imp_en:h.imp)+(h.v?` · ${h.v} km/h`:''),`<span class="mono">${dshort(h.s)} – ${dshort(h.e)}</span>`,`<span title="${esc(h.txt)}">${esc(h.txt.length>140?h.txt.slice(0,140)+'…':h.txt)}</span>`,fl.length?fl.map(f=>`<span class="tag ${/pomičn|rolling/.test(f)?'st-otvoreno':/NAP/.test(f)?'st-potvrdeno':'st-odbaceno'}" style="display:inline-block;margin:1px 0">${esc(f)}</span>`).join(' '):'–']})});
+  }else if(tab==='cnt'){
+    meta=[T('brojila HC-a objavljena na NAP-u','HC counters published on the NAP'),T('interval 5 min, objava po isteku intervala','5-min interval, published when the interval ends')];
+    cols=[T('Interval','Interval'),T('Brojilo','Counter'),T('Smjer','Direction'),T('Brzina','Speed'),T('Uobičajeno','Usual'),T('Protok (voz/h)','Flow (veh/h)'),T('Stanje','State')];
+    const last=Math.floor((t-5)/5);
+    for(let k=last;k>=Math.max(0,last-5);k--){const ts=k*5;D.cnt.forEach(c=>{const v=c.v[k],vp=c.vp[k],q=c.q?c.q[k]:-1;
+      R.push({k:'cn'+c.id+k,t:ts+5,raw:{brojilo:c.stn,smjer:c.dir,interval:fmtDT(ts),brzina_kmh:v>0?v:null,protok_voz_h:q>=0?q:null},cells:[`<span class="mono">${fmtT(ts)}–${fmtT(ts+5)}</span>`,`<span class="mono">${esc(c.stn)}</span>`,esc(F(c,'lab')),v>0?v+' km/h':'–',vp>0?vp+' km/h':'–',q>=0?String(q):'–',v>0?'<span class="tag st-potvrdeno">'+T('ispravno','OK')+'</span>':'<span class="tag st-otvoreno">'+T('nema podatka','no data')+'</span>']})})}
+  }
+  return {meta,cols,rows:R,empty};
+}
+function renderFeed(force){
+  const tb=$('#ftabs');if(!tb||!D)return;
+  if(!state.ftab)state.ftab='nap';
+  if(force||tb.childElementCount!==FTABS.length||tb.dataset.lang!==LANG){
+    const tabs=[['nap','WEB OSP (NAP)','stvarni'],['s10',T('Dnevnik dohvaćanja','Fetch log'),'stvarni'],['fcd','VIATEL FCD','simulirani'],['avl','VIATEL AVL','stvarni'],['mno',T('Virtualna brojila','Virtual counters'),'simulirani'],['cs','Be-Mobile','simulirani'],['hak',T('HAK prijave','HAK reports'),'simulirani'],['hakr',T('HAK objava (14. 12.)','HAK feed (14 Dec)'),'stvarni'],['cnt',T('Brojila prometa','Traffic counters'),'stvarni']];
+    tb.innerHTML=tabs.map(([k,n,r])=>`<button type="button" class="tab" role="tab" data-ft="${k}" aria-selected="${state.ftab===k}">${esc(n)} <span class="tag ${r==='stvarni'?'t-real':'t-sim'}" style="margin-left:4px">${TAG(r)}</span></button>`).join('');tb.dataset.lang=LANG;
+    tb.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{state.ftab=b.dataset.ft;state.fsel=null;renderFeed(true)});
+  }else tb.querySelectorAll('[data-ft]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ft===state.ftab));
+  const t=now();const fd=feedData(state.ftab,t);const stat=state.ftab==='hakr';
+  if(fLastTab!==state.ftab){fSeen=new Set();fLastTab=state.ftab}
+  const last=!stat&&fd.rows.length?Math.max(...fd.rows.map(r=>r.t)):null;const n60=fd.rows.filter(r=>r.t>t-60).length;
+  const live=state.playing;
+  $('#fhead').innerHTML=(stat?`<span><b>${fd.rows.length}</b> ${T('od','of')} ${D.hakr.n} ${T('zapisa','records')}</span><span class="filters" role="group" aria-label="${T('Filtar zapisa HAK-a','HAK record filter')}">${[['sve',T('Svi','All')],['dog',T('Događaji i zatvaranja','Events and closures')],['rw',T('Radovi','Roadworks')],['pilot',T('Pilot regija','Pilot region')],['nap',T('Isti zapis na NAP-u','Same record on NAP')],['fl',T('S nalazima','With findings')]].map(([k,l])=>`<button type="button" class="fb" data-hakf="${k}" aria-pressed="${(state.hakf||'sve')===k}">${l}</button>`).join('')}</span>`:`<span class="live ${live?'':'off'}"><i></i>${live?T('reprodukcija u tijeku','playback running'):T('stanje u ','state at ')+fmtDT(t)}</span>`)+fd.meta.map(m=>`<span>${esc(m)}</span>`).join('')+
+    (last!=null?`<span>${T('zadnja poruka: ','last message: ')}<b class="mono">${fmtT(Math.floor(last))}</b> (${ago(t-last)})</span><span>${T('prikazano poruka: ','messages shown: ')}<b>${Math.min(fd.rows.length,MAXR)}</b>${fd.rows.length>MAXR?T(' od ',' of ')+fd.rows.length:''}</span>`:'')+
+    `<span style="margin-left:auto"><button type="button" class="fb" id="fraw" aria-pressed="${!!state.fraw}">${state.fraw?T('Prikaži tablicu','Show table'):T('Prikaži izvorni zapis','Show raw messages')}</button></span>`;
+  $('#fraw').onclick=()=>{state.fraw=!state.fraw;renderFeed(true)};
+  $('#fhead').querySelectorAll('[data-hakf]').forEach(x=>x.onclick=()=>{state.hakf=x.dataset.hakf;state.fsel=null;renderFeed(true)});
+  const body=$('#fbody');
+  if(fd.empty==='simday'){body.innerHTML=`<div class="empty">${T('Ovaj izvor je simuliran samo za 11. 11. 2026.','This source is simulated for 11 Nov 2026 only.')} <button type="button" class="fb" id="fgo">${T('Prijeđi na 11. 11. u 08:00','Go to 11 Nov at 08:00')}</button></div>`;$('#fgo').onclick=()=>{state.day=D.fcd.day;state.min=480;$('#day').value=String(D.fcd.day);$('#slider').value=480;render()};return}
+  if(fd.empty){body.innerHTML=`<div class="empty">${esc(fd.empty)}</div>`;return}
+  if(!fd.rows.length){body.innerHTML=`<div class="empty">${T('Do odabranog trenutka iz ovog izvora nije stigla nijedna poruka.','No messages from this source up to the selected time.')}</div>`;return}
+  const isNew=r=>!stat&&fSeen.size>0&&!fSeen.has(r.k);fd.rows=fd.rows.slice(0,MAXR);
+  if(state.fraw){
+    body.innerHTML=`<pre class="fraw">${fd.rows.slice(0,40).map(r=>esc(JSON.stringify(r.raw||{},null,(state.ftab==='nap'||stat)?2:0))).join('\n')}</pre>`;
+  }else{
+    body.innerHTML=`<table class="ftab"><thead><tr>${fd.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${fd.rows.map((r,i)=>`<tr class="${isNew(r)?'new':''} ${r.raw&&(state.ftab==='nap'||state.ftab==='hak'||stat)?'clk':''}" data-i="${i}">${r.cells.map(c=>`<td>${c}</td>`).join('')}</tr>`+((state.ftab==='nap'||state.ftab==='hak'||stat)&&state.fsel===r.k?`<tr><td colspan="${fd.cols.length}" style="padding:0"><pre class="fraw">${esc(JSON.stringify(r.raw,null,2))}</pre></td></tr>`:'')).join('')}</tbody></table>`;
+    if(state.ftab==='nap'||state.ftab==='hak'||stat)body.querySelectorAll('tr.clk').forEach(tr=>tr.onclick=()=>{const r=fd.rows[+tr.dataset.i];state.fsel=state.fsel===r.k?null:r.k;renderFeed(true)});
+  }
+  fSeen=new Set(fd.rows.map(r=>r.k));
+}
+
+let lastDetailKey='';
+function render(fromSlider){
+  $('#clock').textContent=fmtD(state.day)+' '+fmtT(state.min);
+  drawDynamic();renderLists();renderKpis();renderFeed(!fromSlider);
+  const key=JSON.stringify(state.sel)+'|'+Object.keys(dec).length+JSON.stringify(dec[state.sel?.id]||'');
+  if(!fromSlider||key!==lastDetailKey){renderDetail();lastDetailKey=key}
+  else if(state._chart){const ln=$('#chart line[stroke="var(--sel)"]');const tn=now();const c=state._chart;if(ln){const x=c.sx(tn);ln.setAttribute('x1',x);ln.setAttribute('x2',x)}}
+}
+
+function localDb(){const K='tisgrade-odluke';let st;try{st=JSON.parse(localStorage.getItem(K)||'{}');localStorage.setItem(K,JSON.stringify(st))}catch(e){return null}
+  const subs=[];const emit=()=>{const docs=Object.entries(st).map(([id,v])=>({id,exists:true,data:()=>v}));subs.forEach(f=>f({docs}))};
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){throw {code:'storage'}}};
+  return {collection:()=>({doc:id=>({set:async v=>{st[id]=v;save();emit()},delete:async()=>{delete st[id];save();emit()}}),onSnapshot:(f)=>{subs.push(f);setTimeout(emit,0);return()=>{}}})}}
+async function connectDb(){
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  dbState=db?'da':'nema';
+  if(!db){db=localDb();dbState=db?'lokalno':'nema';if(!db){render();return}}
+  db.collection('odluke').onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{if(d.exists)m[d.id]=d.data()});dec=m;render()},err=>{dbState='nema';db=null;render()});
+  render();
+}
+
+function fitQ(){const mc=$('#map')?.closest('.card');if(!mc)return;for(const q of [$('#queue'),$('#reclist')]){if(!q)continue;if(innerWidth<=960||!q.offsetParent){q.style.maxHeight='';continue}const qc=q.closest('.card');const extra=qc.offsetHeight-q.offsetHeight;q.style.maxHeight=Math.max(240,mc.offsetHeight-extra)+'px'}}
+const fitRO=new ResizeObserver(()=>fitQ());
+load().then(()=>{fitRO.observe($('#map').closest('.card'));fitQ()}).catch(e=>{$('#loading').textContent=T('Podaci se nisu učitali. Osvježite stranicu.','Data failed to load. Please refresh the page.');console.error(e)});
+})();
+</script>
