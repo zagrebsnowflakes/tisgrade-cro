@@ -117,15 +117,17 @@ header .timebar{flex:0 0 auto;background:var(--bar);margin-inline:calc(-1*max(16
 .qs{grid-column:2/4;font-size:12px;color:var(--muted)}
 .st{font-size:11px;font-weight:600;border-radius:4px;padding:2px 6px}
 .st-potvrdeno{color:var(--ok);background:var(--ok-bg)} .st-odbaceno{color:var(--p1);background:var(--p1-bg)} .st-otvoreno{color:var(--muted);background:var(--soft)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
 .kpi.go{cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
 .kpi.go:hover{border-color:var(--fg)}
 .kpi.go:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
-.kpi .go-h{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi .go-h{font-size:11.5px;color:var(--accent);margin-top:4px}
+.kpi .d{font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.kpi{display:flex;flex-direction:column}.kpi .go-h{margin-top:auto;padding-top:4px}
 .flash{animation:flash 1.2s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--sel)}100%{box-shadow:0 0 0 0 transparent}}
-.kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;font-weight:700;color:var(--fg)} .kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .detail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;padding:0 14px 14px}
 @media (max-width:960px){.detail{grid-template-columns:minmax(0,1fr)}}
 .ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -481,8 +483,14 @@ function renderKpis(){
   const t=now();const act=D.recs.filter(r=>r.f0<=t&&t<r.f1);
   const dayAn=D.an.filter(a=>a.t>=state.day*1440&&a.t<=t);
   const all=Object.values(dec);const pot=all.filter(x=>x.status==='potvrdeno').length,odb=all.filter(x=>x.status==='odbaceno').length;
-  const k=[[T('Aktivni zapisi na NAP-u','Active records on NAP'),act.length,'rec',T('prikaži zapise','show records')],[T('Anomalije danas do sada','Anomalies today so far'),dayAn.length,'an',T('prikaži popis','show list')],[T('P1 danas do sada','P1 today so far'),dayAn.filter(a=>a.p===1).length,'p1',T('prikaži samo P1','show P1 only')],[T('Odluke u razdoblju','Decisions in period'),pot+odb+' / '+D.an.length,'all',T('prikaži cijelo razdoblje','show whole period')],[T('Preciznost pravila','Rule precision'),(pot+odb)?Math.round(pot/(pot+odb)*100)+' %':'–',null]];
-  $('#kpis').innerHTML=k.map(x=>x[2]?`<button type="button" class="kpi go" data-kgo="${x[2]}" title="${esc(x[3])}"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="go-h">${esc(x[3])} →</div></button>`:`<div class="kpi"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div></div>`).join('');
+  const p1=dayAn.filter(a=>a.p===1).length,odl=pot+odb;
+  const k=[
+   [T('Otvoreni zapisi na NAP-u','Open records on NAP'),act.length,T('radovi, zatvaranja i događaji objavljeni u odabranom trenutku','roadworks, closures and events published at the selected time'),'rec',T('prikaži zapise','show records')],
+   [T('Otkrivene anomalije danas','Anomalies detected today'),dayAn.length,T('neslaganja zapisa na NAP-u i drugih izvora, od ponoći do odabranog vremena','mismatches between NAP records and other sources, from midnight to the selected time'),'an',T('prikaži popis','show list')],
+   [T('Najviša razina prioriteta (P1)','Highest priority level (P1)'),T(`${p1} od ${dayAn.length}`,`${p1} of ${dayAn.length}`),T('današnje anomalije koje dežurni treba provjeriti prve','today\'s anomalies the duty operator should check first'),'p1',T('prikaži samo P1','show P1 only')],
+   [T('Obrađene anomalije','Processed anomalies'),T(`${odl} od ${D.an.length}`,`${odl} of ${D.an.length}`),T('anomalije cijelog razdoblja 7.–23. 11. koje je operater potvrdio ili odbacio','anomalies of the whole period 7–23 Nov that the operator confirmed or rejected'),'all',T('prikaži cijelo razdoblje','show whole period')],
+   [T('Pouzdanost otkrivanja','Detection reliability'),odl?Math.round(pot/odl*100)+' %':'–',odl?T(`${pot} potvrđeno od ${odl} odlučenih: toliki udio otkrivenih anomalija operater smatra stvarnim`,`${pot} confirmed of ${odl} decided: the share of detected anomalies the operator considers real`):T('udio potvrđenih među anomalijama o kojima je operater odlučio; prikazuje se nakon prve odluke','share of confirmed among the anomalies the operator decided on; shown after the first decision'),null]];
+  $('#kpis').innerHTML=k.map(x=>x[3]?`<button type="button" class="kpi go" data-kgo="${x[3]}"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="d">${esc(x[2])}</div><div class="go-h">${esc(x[4])} →</div></button>`:`<div class="kpi"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="d">${esc(x[2])}</div></div>`).join('');
   $('#kpis').querySelectorAll('[data-kgo]').forEach(b=>b.onclick=()=>goList(b.dataset.kgo));
 }
 
