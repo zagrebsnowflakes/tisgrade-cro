@@ -157,13 +157,36 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
 #guide figcaption{font-size:13px;color:var(--muted);margin-top:6px}
 #guide .g-toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0;list-style:none}
 #guide a{color:var(--accent)}
+#health{max-width:1200px;margin:0 auto;padding:8px 4px 40px}
+#health .g-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#health h2{font-size:22px;margin:8px 0}
+.h-sum{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.h-sum span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.h-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(220px,1.1fr) minmax(260px,1.6fr) minmax(220px,1.3fr);gap:14px;align-items:start}
+@media (max-width:900px){.h-card{grid-template-columns:1fr}}
+.h-name{font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.h-meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.h-st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:6px;margin-top:6px}
+.h-st i{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.hs-ok{color:var(--ok);background:var(--ok-bg)}.hs-warn{color:var(--p2);background:var(--p2-bg)}.hs-err{color:var(--p1);background:var(--p1-bg)}.hs-none{color:var(--muted);background:var(--soft)}.hs-ev{color:var(--vb);background:var(--p3-bg)}
+.h-hb svg{width:100%;height:46px;display:block}
+.h-hb .cap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
+.h-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px;margin-top:8px}
+.h-kv dt{color:var(--muted)}.h-kv dd{margin:0;font-variant-numeric:tabular-nums}
+.h-iss{font-size:12.5px;margin:0;padding-left:18px;line-height:1.45}
+.h-iss li.ok{list-style:none;margin-left:-18px;color:var(--ok)}
+.h-card details{grid-column:1/-1;font-size:12.5px}
+.h-card details summary{cursor:pointer;color:var(--accent)}
+.h-sub{width:100%;border-collapse:collapse;margin-top:6px}.h-sub td,.h-sub th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:normal}.h-sub th{color:var(--muted)}
+#srcrel{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--head-muted);border-radius:6px;background:transparent;color:var(--head-fg);cursor:pointer}
+#srcrel[aria-pressed="true"]{background:var(--head-fg);color:var(--head)}
 #help{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--head-muted);border-radius:6px;background:transparent;color:var(--head-fg);cursor:pointer}
 #help[aria-pressed="true"]{background:var(--head-fg);color:var(--head)}
 #login{max-width:360px;margin:48px auto;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:12px}
 #login h2{margin:0;font-size:18px}#login label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 #login input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 #login button{font:inherit;padding:9px 12px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
-#login .err{color:var(--red);font-size:13px;min-height:1em}
+#login .err{color:var(--p1);font-size:13px;min-height:1em}
 #logout{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--head-muted);border-radius:6px;background:transparent;color:var(--head-fg);cursor:pointer}
 .rec-txt{font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:140px;overflow:auto;white-space:pre-wrap}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -175,6 +198,7 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
     <div class="brand-t"><h1 data-hr="Validacija RTTI podataka" data-en="RTTI data validation">Validacija RTTI podataka</h1><div class="sub" data-hr="Pilot Hrvatske ceste · DC1 i DC8, regija Splita" data-en="Hrvatske ceste pilot · DC1 and DC8, Split region">Pilot Hrvatske ceste · DC1 i DC8, regija Splita</div></div>
     <span class="proto" data-hr="Prototip" data-en="Prototype">Prototip</span>
     <div class="lang" role="group" aria-label="Jezik / Language"><button type="button" data-lang="hr" aria-pressed="true">HR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <button type="button" id="srcrel" aria-pressed="false" data-hr="Pouzdanost izvora" data-en="Source reliability">Pouzdanost izvora</button>
     <button type="button" id="help" aria-pressed="false" data-hr="Upute" data-en="User guide">Upute</button>
     <button type="button" id="logout" hidden data-hr="Odjava" data-en="Sign out">Odjava</button>
     <img src="tisgrade-logo.svg" alt="TISGRADE" class="logo-tis">
@@ -198,6 +222,7 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:64px;border:1px solid
   </form>
   <div id="loading">Učitavam podatke… / Loading data…</div>
   <article id="guide" hidden aria-labelledby="g-h"></article>
+  <section id="health" hidden aria-labelledby="h-h"></section>
   <div id="app" hidden>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="kpis" id="kpis"></div>
@@ -318,18 +343,114 @@ async function gate(){
   if(!r||!r.ok)return;
   $('#logout').hidden=false;$('#logout').onclick=()=>{try{sessionStorage.removeItem('tisgrade-k')}catch(e){}location.reload()};
   try{const k=sessionStorage.getItem('tisgrade-k');if(k){await setDK(b64d(k));return}}catch(e){}
-  $('#loading').hidden=true;$('#login').hidden=false;$('.timebar').hidden=true;$('#logout').hidden=true;$('#help').hidden=true;$('#lg-u').focus();
+  $('#loading').hidden=true;$('#login').hidden=false;$('.timebar').hidden=true;$('#logout').hidden=true;$('#help').hidden=true;$('#srcrel').hidden=true;$('#lg-u').focus();
   await new Promise(done=>{$('#login').onsubmit=async ev=>{ev.preventDefault();$('#lg-err').textContent='';$('#lg-b').disabled=true;
     const raw=await unlock($('#lg-u').value,$('#lg-p').value).catch(()=>null);$('#lg-b').disabled=false;
     if(!raw){$('#lg-err').textContent=T('Neispravno korisničko ime ili lozinka.','Incorrect username or password.');$('#lg-p').select();return}
     await setDK(raw);try{sessionStorage.setItem('tisgrade-k',b64e(raw))}catch(e){}
-    $('#login').hidden=true;$('.timebar').hidden=false;$('#logout').hidden=false;$('#help').hidden=false;$('#loading').hidden=false;done()}})}
+    $('#login').hidden=true;$('.timebar').hidden=false;$('#logout').hidden=false;$('#help').hidden=false;$('#srcrel').hidden=false;$('#loading').hidden=false;done()}})}
+
+// --- pouzdanost izvora podataka
+let HP=null;
+function lbF(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<=x)lo=m+1;else hi=m}return lo}
+function hPrep(){
+  if(HP&&(HP.fd||!FD)&&HP.lang===LANG)return HP;const DAY4=[4*1440,5*1440],END=D.days*1440;
+  const ts=a=>Float64Array.from(a).sort();
+  const avlT=[],avlV=D.avl.tr.map((tr,i)=>{const a=[];for(let j=0;j<tr.length;j+=4)a.push(tr[j]);a.sort((x,y)=>x-y);avlT.push(...a);return Float64Array.from(a)});
+  const fcdT=[];const segs=Object.values(D.fcd.seg);const n=segs[0].r.length;for(let i=0;i<n;i++){if(segs.some(sg=>sg.r[i]>=0))fcdT.push(D.fcd.day*1440+i*5)}
+  const cntV=D.cnt.map(c=>{const a=[];c.v.forEach((v,i)=>{if(v>=0)a.push(i*5)});return Float64Array.from(a)});const cntT=[];cntV.forEach(a=>cntT.push(...a));
+  const hakT=[];(D.hak||[]).forEach(h=>(h.st||[]).forEach(x=>hakT.push(x[0])));
+  const F=FD||{};
+  HP={S:[
+   {id:'nap',nm:'WEB OSP (NAP)',real:1,iface:T('DATEX II v3, dohvat s NAP-a (pull)','DATEX II v3, pulled from NAP'),E:5,win:[F.fetch?F.fetch[0]:0,F.fetch?F.fetch[F.fetch.length-1]+5:END],t:F.fetch?ts(F.fetch):null,feed:'nap'},
+   {id:'avl',nm:'VIATEL AVL',real:1,iface:T('položaji vozila održavanja HC-a, stalni tok','positions of HC maintenance vehicles, continuous feed'),E:15,win:[0,END],t:ts(avlT),units:avlV,unitNm:D.avl.veh.map(v=>v.nm),unitE:15,any:1,feed:'avl'},
+   {id:'cnt',nm:T('Brojila prometa','Traffic counters'),real:1,iface:T('5-minutni protok i brzina po brojilu, objava HC-a na NAP-u','5-minute flow and speed per counter, HC publication on NAP'),E:5,win:[0,END],t:ts(cntT),units:cntV,unitNm:D.cnt.map(c=>c.stn+' '+(LANG==='en'&&c.lab_en?c.lab_en:c.lab)+' ('+c.dir+')'),unitE:5,feed:'cnt'},
+   {id:'fcd',nm:'VIATEL FCD',real:0,iface:T('brzine po dionicama iz plutajućih vozila, svakih 5 min','segment speeds from floating cars, every 5 min'),E:15,win:DAY4,t:ts(fcdT),feed:'fcd',note:T('Noću je pokrivenost mala jer na cesti ima malo vozila; to nije prekid izvora.','Coverage is low at night because few vehicles are on the road; this is not an outage.')},
+   {id:'mno',nm:T('Virtualna brojila','Virtual counters'),real:0,iface:T('procjena protoka iz podataka mobilne mreže, 15-minutni intervali','flow estimate from mobile network data, 15-minute intervals'),E:15,win:DAY4,t:F.mno?ts(F.mno.map(x=>x[0])):null,feed:'mno'},
+   {id:'bm',nm:'Be-Mobile',real:0,iface:T('prijave korisnika i zastoji, događajni tok','user reports and jams, event feed'),E:null,win:DAY4,t:(F.csr&&F.csj)?ts([...F.csr.map(x=>x[0]),...F.csj.map(x=>x[0])]):null,feed:'cs'},
+   {id:'hak',nm:T('HAK prijave','HAK reports'),real:0,iface:T('prijave korisnika HAK-u (1987, aplikacija), događajni tok','user reports to HAK (1987, app), event feed'),E:null,win:DAY4,t:ts(hakT),feed:'hak'},
+   {id:'hakr',nm:T('HAK objava','HAK feed'),real:1,iface:T('dva GeoJSON toka javne objave HAK-a','two public HAK GeoJSON feeds'),E:null,win:null,t:null,feed:'hakr',snap:1}
+  ],fd:!!FD,lang:LANG};
+  HP.S.forEach(x=>{if(!x.t||!x.win||!x.E)return;const a=x.t;let gaps=0,mx=0,mxAt=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1];if(d>3*x.E){gaps++}if(d>mx){mx=d;mxAt=a[i-1]}}
+    const B=15,nb=Math.floor((x.win[1]-x.win[0])/B);let ok=0;for(let b=0;b<nb;b++){const lo=x.win[0]+b*B;if(lbF(a,lo+B)-lbF(a,lo)>0)ok++}
+    x.per={avail:nb?ok/nb:0,gaps,mx,mxAt}});
+  return HP}
+function hStatus(x,t){
+  if(x.snap)return {c:'none',l:T('Uzorak, bez stalnog dohvata','Sample, no continuous fetch')};
+  if(!x.t)return {c:'none',l:T('Podaci se učitavaju','Loading data')};
+  if(t<x.win[0]||t>=x.win[1]){if(!x.real)return {c:'none',l:T('Nema podataka za ovaj dan','No data for this day')};return {c:'err',l:T('Prekid: nema poruka','Outage: no messages')}}
+  const i=lbF(x.t,t);const last=i?x.t[i-1]:null;
+  if(x.E==null)return {c:'ev',l:T('Događajni izvor: javlja se kad ima događaja','Event source: reports when events occur'),last};
+  const age=last==null?1e9:t-last;
+  if(age<=2*x.E)return {c:'ok',l:T('U funkciji','Operational'),last,age};
+  if(age<=6*x.E)return {c:'warn',l:T('Kašnjenje','Delayed'),last,age};
+  return {c:'err',l:T('Prekid','Outage'),last,age}}
+function hBeat(x,t){
+  const N=96,B=15,t0=t-N*B;let bars='';const w=1000/N;
+  for(let b=0;b<N;b++){const lo=t0+b*B,hi=lo+B;const exp=x.win&&hi>x.win[0]&&lo<x.win[1];
+    let c=0;if(x.t)c=lbF(x.t,hi)-lbF(x.t,lo);
+    let col,h;
+    if(x.units){const tot=x.units.length;let k=0;x.units.forEach(a=>{if(lbF(a,hi)-lbF(a,lo)>0)k++});const f=k/tot;h=exp?Math.max(4,f*40):4;col=!exp?'var(--line)':x.any?(k?'var(--ok)':'var(--p1)'):(f>=.8?'var(--ok)':f>0?'var(--p2)':'var(--p1)')}
+    else if(x.E==null){h=c?Math.min(40,8+c*6):3;col=!exp?'var(--line)':c?'var(--vb)':'var(--line)'}
+    else{h=exp?(c?40:12):4;col=!exp?'var(--line)':c?'var(--ok)':'var(--p1)'}
+    bars+=`<rect x="${(b*w+.5).toFixed(1)}" y="${44-h}" width="${(w-1.2).toFixed(1)}" height="${h}" rx="1" fill="${col}"><title>${fmtDT(Math.floor(lo))}–${fmtT(Math.floor(hi))}: ${x.units?'':c+' '+T('poruka','messages')}</title></rect>`}
+  return `<svg viewBox="0 0 1000 46" preserveAspectRatio="none" role="img" aria-label="${T('Otkucaji izvora u zadnja 24 sata','Source heartbeat over the last 24 hours')}">${bars}</svg><div class="cap"><span>${fmtDT(t0)}</span><span>${T('sada','now')} ${fmtT(t)}</span></div>`}
+function hIssues(x,t,st){
+  const L=[];const add=(s,ok)=>L.push(`<li${ok?' class="ok"':''}>${ok?'✓ ':''}${esc(s)}</li>`);
+  const inWin=x.win&&t>=x.win[0]&&t<x.win[1];
+  if(x.id==='nap'){
+    if(t>=x.win[1])add(T(`Arhiva dohvata završava ${fmtDT(x.win[1]-5)}; poslije toga nema podataka.`,`The fetch archive ends at ${fmtDT(x.win[1]-5)}; no data after that.`));
+    else if(t<x.win[0])add(T(`Dohvat je počeo ${fmtDT(x.win[0])}.`,`Fetching started at ${fmtDT(x.win[0])}.`));
+    const act=D.recs.filter(r=>r.f0<=t&&t<r.f1);const wf=act.filter(r=>r.fl&&r.fl.length);
+    if(act.length){if(wf.length){const cnt={};wf.forEach(r=>(LANG==='en'?r.fl_en||r.fl:r.fl).forEach(f=>cnt[f]=(cnt[f]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([f,n])=>`${f} (${n})`).join('; ');add(T(`${wf.length} od ${act.length} otvorenih zapisa ima nalaze o kvaliteti: ${top}.`,`${wf.length} of ${act.length} open records have quality findings: ${top}.`))}else add(T('Otvoreni zapisi nemaju nalaza o kvaliteti.','Open records have no quality findings.'),1)}
+    if(x.per)add(T(`U cijelom razdoblju dohvata ${x.per.gaps?x.per.gaps+' prekida dužih od 15 min':'nije bilo prekida dužih od 15 min'}; najduži razmak ${Math.round(x.per.mx)} min.`,`Over the whole fetch period ${x.per.gaps?x.per.gaps+' gaps longer than 15 min':'no gaps longer than 15 min'}; longest interval ${Math.round(x.per.mx)} min.`),!x.per.gaps)}
+  if(x.units&&inWin){const lim=x.id==='cnt'?60:60;const down=[];x.units.forEach((a,i)=>{const k=lbF(a,t);const last=k?a[k-1]:null;if(last==null||t-last>lim)down.push([x.unitNm[i],last])});
+    const tot=x.units.length;
+    if(down.length)add((x.any?T('Vozila bez poruke dulje od 1 h (mogu biti isključena ili izvan službe), ','Vehicles silent for more than 1 h (may be switched off or out of service), '):T('Brojila bez poruke dulje od 1 h, ','Counters silent for more than 1 h, '))+T(`${down.length} od ${tot}: `,`${down.length} of ${tot}: `)+down.slice(0,6).map(d=>d[0]+(d[1]!=null?' ('+T('zadnja ','last ')+fmtDT(Math.floor(d[1]))+')':' ('+T('bez poruke od početka razdoblja','no message since the start of the period')+')')).join(', ')+(down.length>6?' …':''));
+    else add(T(`Svih ${tot} ${x.id==='cnt'?'brojila':'vozila'} javlja se u zadnjih sat vremena.`,`All ${tot} ${x.id==='cnt'?'counters':'vehicles'} reported in the last hour.`),1)}
+  if(x.id==='avl')add(T('Vozilo koje stoji javlja položaj svakih 15 min, a vozilo u vožnji češće.','A parked vehicle reports every 15 min, a moving one more often.'));
+  if(x.id==='cnt'&&x.per)add(T(`Brojila u cijelom razdoblju: barem jedna poruka u ${Math.round(x.per.avail*100)} % 15-minutnih intervala.`,`Counters over the whole period: at least one message in ${Math.round(x.per.avail*100)} % of 15-minute intervals.`));
+  if(!x.real&&!x.snap)add(T('Simulirani izvor: podaci postoje samo za 11. 11. 2026. i služe za demonstraciju scenarija.','Simulated source: data exist only for 11 Nov 2026 and serve to demonstrate the scenarios.'));
+  if(x.id==='fcd'&&inWin){const segs=Object.values(D.fcd.seg);const i=Math.floor((t-D.fcd.day*1440)/5);let k=0;segs.forEach(sg=>{for(let j=Math.max(0,i-2);j<=i;j++)if(sg.r[j]>=0){k++;break}});add(T(`Pokrivenost u zadnjih 15 min: ${k} od ${segs.length} dionica ima podatak.`,`Coverage in the last 15 min: ${k} of ${segs.length} segments have data.`))}
+  if(x.note)add(x.note);
+  if(x.id==='hak')add(T('Stvarni tok prijava HAK-a nije dostupan pilotu; javna objava HAK-a vodi se kao zaseban izvor.','The real HAK report feed is not available to the pilot; the public HAK feed is a separate source.'));
+  if(x.snap){const H=D.hakr;if(H){const it=H.items;const rol=it.filter(h=>h.fl.some(f=>/^pomični/.test(f))).length,dup=it.filter(h=>h.fl.some(f=>/^duplikat/.test(f))).length,end=it.filter(h=>h.fl.some(f=>/^prema tekstu završeno/.test(f))).length;
+    add(T('Dostupna su dva snimka od 14. 12. 2026. (13:01 i 13:28); stalni dohvat nije uspostavljen, pa se rad izvora ne može pratiti kroz vrijeme.','Two snapshots of 14 Dec 2026 are available (13:01 and 13:28); continuous fetching is not set up, so the source cannot be monitored over time.'));
+    add(T(`U snimcima: ${it.length} zapisa; ${rol} s pomičnim krajem valjanosti, ${dup} u skupinama duplikata, ${end} završenih prema tekstu, a još objavljenih.`,`In the snapshots: ${it.length} records; ${rol} with a rolling end of validity, ${dup} in duplicate groups, ${end} ended per text yet still published.`))}}
+  return L.join('')}
+function renderHealth(){
+  const h=$('#health');if(h.hidden)return;const P=hPrep();const t=now();
+  const rows=P.S.map(x=>({x,st:hStatus(x,t)}));
+  const cnt={ok:0,warn:0,err:0,none:0,ev:0};rows.forEach(r=>cnt[r.st.c]++);
+  const fmtAge=a=>a==null||a>1e8?'–':a<1?T('manje od 1 min','under 1 min'):a<120?Math.round(a)+' min':(a/60).toFixed(1).replace('.',LANG==='en'?'.':',')+' h';
+  h.innerHTML=`<div class="g-top"><h2 id="h-h">${T('Pouzdanost izvora podataka','Data source reliability')}</h2><button class="btn" type="button" id="h-back">← ${T('Natrag na aplikaciju','Back to the application')}</button></div>
+  <p class="note">${T(`Stanje izvora u trenutku ${fmtDT(t)}, odabranom na vremenskoj traci. Za svaki izvor prikazani su status, zadnja poruka, otkucaji (poruke po 15-minutnim intervalima u zadnja 24 sata) i uočeni problemi. Status „U funkciji” znači da je zadnja poruka stigla unutar dvostrukog očekivanog intervala, „Kašnjenje” unutar šesterostrukog, a „Prekid” kasnije.`,`Source status at ${fmtDT(t)}, selected on the time bar. For each source: status, last message, heartbeat (messages per 15-minute interval over the last 24 hours) and observed issues. “Operational” means the last message arrived within twice the expected interval, “Delayed” within six times, and “Outage” later.`)}</p>
+  <div class="h-sum"><span>✓ ${T('U funkciji','Operational')}: <b>${cnt.ok}</b></span><span>${T('Kašnjenje','Delayed')}: <b>${cnt.warn}</b></span><span>${T('Prekid','Outage')}: <b>${cnt.err}</b></span><span>${T('Događajni izvori','Event sources')}: <b>${cnt.ev}</b></span><span>${T('Bez podataka ili uzorak','No data or sample')}: <b>${cnt.none}</b></span></div>
+  ${rows.map(({x,st})=>`<article class="h-card"><div><div class="h-name">${esc(x.nm)} <span class="tag ${x.real?'t-real':'t-sim'}">${x.real?T('stvarni','real'):T('simulirani','simulated')}</span></div>
+   <div class="h-meta">${esc(x.iface)}</div><div class="h-st hs-${st.c}"><i></i>${esc(st.l)}</div>
+   <dl class="h-kv"><dt>${T('Očekivani interval','Expected interval')}</dt><dd>${x.E?x.E+' min':x.snap?'–':T('nema (događajni)','none (event-driven)')}</dd>
+   <dt>${T('Zadnja poruka','Last message')}</dt><dd>${st.last!=null?fmtDT(Math.floor(st.last))+(st.age!=null?' · '+T('prije ','')+fmtAge(st.age)+(LANG==='en'?' ago':''):''):'–'}</dd>
+   ${x.per?`<dt>${T('Dostupnost u razdoblju','Availability in period')}</dt><dd>${Math.round(x.per.avail*100)} % ${T('intervala','of intervals')}</dd><dt>${T('Najduži prekid','Longest gap')}</dt><dd>${fmtAge(x.per.mx)}${x.per.mx>3*x.E?' ('+fmtDT(Math.floor(x.per.mxAt))+')':''}</dd>`:''}</dl></div>
+   <div class="h-hb">${x.snap?`<p class="h-meta">${T('Otkucaji se ne mogu prikazati: izvor nije dohvaćan kroz vrijeme.','Heartbeat cannot be shown: the source has not been fetched over time.')}</p>`:hBeat(x,t)}</div>
+   <div><ul class="h-iss">${hIssues(x,t,st)}</ul><p class="h-meta"><a href="#" data-hfeed="${x.feed}">${T('Otvori dolazne podatke izvora →','Open the source’s incoming data →')}</a></p></div>
+   ${x.units?`<details><summary>${x.id==='cnt'?T('Stanje po brojilima','Status per counter'):T('Stanje po vozilima','Status per vehicle')} (${x.units.length})</summary><table class="h-sub"><thead><tr><th>${x.id==='cnt'?T('Brojilo','Counter'):T('Vozilo','Vehicle')}</th><th>${T('Zadnja poruka','Last message')}</th><th>${T('Status','Status')}</th><th>${T('Poruka u zadnja 24 h','Messages in last 24 h')}</th></tr></thead><tbody>${x.units.map((a,i)=>{const k=lbF(a,t);const last=k?a[k-1]:null;const age=last==null?1e9:t-last;const c=age<=2*x.unitE?'ok':age<=60?'warn':'err';const n24=k-lbF(a,t-1440);return `<tr><td>${esc(x.unitNm[i])}</td><td>${last!=null?fmtDT(Math.floor(last)):'–'}</td><td><span class="h-st hs-${c}" style="margin:0"><i></i>${c==='ok'?T('javlja se','reporting'):c==='warn'?T('kasni','late'):T('ne javlja se','silent')}</span></td><td>${n24}</td></tr>`}).join('')}</tbody></table></details>`:''}
+  </article>`).join('')}`;
+  $('#h-back').onclick=()=>showHealth(false);
+  h.querySelectorAll('[data-hfeed]').forEach(a=>a.onclick=ev=>{ev.preventDefault();showHealth(false);const tab=a.dataset.hfeed;const b=document.querySelector(`[data-ft="${tab}"]`);if(b){b.click();$('#feedcard').scrollIntoView({behavior:'smooth'})}});
+}
+function showHealth(on){
+  const h=$('#health');$('#srcrel').setAttribute('aria-pressed',on?'true':'false');
+  if(!on){h.hidden=true;if(D)$('#app').hidden=false;if(location.hash==='#izvori')history.replaceState(null,'',location.pathname+location.search);return}
+  if(!$('#login').hidden||!D)return;
+  if(!$('#guide').hidden)showGuide(false);
+  $('#app').hidden=true;h.hidden=false;renderHealth();if(location.hash!=='#izvori')history.replaceState(null,'','#izvori');scrollTo(0,0)}
 let GD=null;
 async function showGuide(on){
   const g=$('#guide');$('#help').setAttribute('aria-pressed',on?'true':'false');
   $('.timebar').hidden=!!on;
   if(!on){g.hidden=true;if(D)$('#app').hidden=false;else $('#loading').hidden=false;if(location.hash==='#upute')history.replaceState(null,'',location.pathname+location.search);return}
   if(!$('#login').hidden)return;
+  if(!$('#health').hidden)showHealth(false);
   $('#app').hidden=true;$('#loading').hidden=true;g.hidden=false;
   if(!GD){g.innerHTML='<p class="note">'+T('Učitavam upute…','Loading the guide…')+'</p>';
     try{GD=JSON.parse(new TextDecoder().decode(await getBytes('guide.json')))}catch(e){g.innerHTML='<p class="note">'+T('Upute se nisu učitale.','The guide failed to load.')+'</p>';return}}
@@ -340,6 +461,7 @@ async function showGuide(on){
   if(location.hash!=='#upute')history.replaceState(null,'','#upute');scrollTo(0,0)}
 async function load(){
   $('#help').onclick=()=>showGuide($('#guide').hidden);
+  $('#srcrel').onclick=()=>showHealth($('#health').hidden);
   await gate();
   const buf=await getBytes('data.json',(got,total)=>{$('#loading').textContent=T('Učitavam podatke… ','Loading data… ')+(got/1e6).toFixed(1)+' MB'+(total?T(' od ',' of ')+(total/1e6).toFixed(1):'')});
   D=JSON.parse(new TextDecoder().decode(buf));T0=new Date(D.t0);
@@ -349,6 +471,7 @@ async function load(){
   if(D.avl)D.avl.trk=D.avl.tr.map(a=>{const n=a.length/4,m=new Int32Array(n),x=new Float32Array(n),y=new Float32Array(n),v=new Int16Array(n);for(let i=0;i<n;i++){m[i]=a[4*i];x[i]=a[4*i+1]/1e4;y[i]=a[4*i+2]/1e4;v[i]=a[4*i+3]}return {m,x,y,v}});
   init();
   if(location.hash==='#upute')showGuide(true);
+  if(location.hash==='#izvori')showHealth(true);
   getBytes('feeds.json').then(b=>JSON.parse(new TextDecoder().decode(b))).then(j=>{FD=j;FD.napById={};renderFeed(true)}).catch(()=>{FD=false;renderFeed(true)});
 }
 
@@ -751,7 +874,7 @@ function renderFeed(force){
 let lastDetailKey='';
 function render(fromSlider){
   $('#clock').textContent=fmtD(state.day)+' '+fmtT(state.min);
-  drawDynamic();renderLists();renderKpis();renderFeed(!fromSlider);
+  drawDynamic();renderLists();renderKpis();renderFeed(!fromSlider);renderHealth();
   const key=JSON.stringify(state.sel)+'|'+Object.keys(dec).length+JSON.stringify(dec[state.sel?.id]||'');
   if(!fromSlider||key!==lastDetailKey){renderDetail();lastDetailKey=key}
   else if(state._chart){const ln=$('#chart line[stroke="var(--sel)"]');const tn=now();const c=state._chart;if(ln){const x=c.sx(tn);ln.setAttribute('x1',x);ln.setAttribute('x2',x)}}
